@@ -13,6 +13,24 @@ describe("loadConfig", () => {
     expect(config.gamesOrigin).toBeUndefined();
   });
 
+  it("treats empty-string env vars as unset and falls back to defaults", () => {
+    const config = loadConfig({
+      NODE_ENV: "",
+      HOST: "",
+      PORT: "",
+      LOG_LEVEL: "",
+      APP_ORIGIN: "",
+      GAMES_ORIGIN: "",
+    });
+
+    expect(config.nodeEnv).toBe("development");
+    expect(config.host).toBe("0.0.0.0");
+    expect(config.port).toBe(8080);
+    expect(config.logLevel).toBe("info");
+    expect(config.appOrigin).toBe("http://localhost:8080");
+    expect(config.gamesOrigin).toBeUndefined();
+  });
+
   it("throws ConfigError naming PORT when PORT is not a valid port number", () => {
     let caught: unknown;
     try {

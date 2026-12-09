@@ -25,7 +25,6 @@ app/
         shared/             # shadcn/ui primitives (ui/), API client, i18n, test setup
         features/           # One vertical slice per UI domain (co-located *.test.tsx)
           health/           # Temporary health status page + live /healthz check
-          placeholder/      # Example vertical slice showing the UI feature pattern
 ```
 
 ### Feature Conventions
@@ -52,6 +51,8 @@ Backing services (PostgreSQL, Valkey, Garage) are managed in `opengames-labs/dep
 - `pnpm@12.26.0`
 
 ## Commands
+
+Run workspace commands from the repository root (or prefix with `pnpm -w` from inside `apps/*`):
 
 ```sh
 pnpm install --frozen-lockfile

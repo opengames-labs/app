@@ -41,7 +41,10 @@ export async function createApp(options: CreateAppOptions = {}): Promise<Fastify
   await app.register(placeholderFeature);
 
   // Register static React SPA hosting last so its catch-all never shadows server routes.
-  await app.register(frontendFeature, { webDistDir: config.webDistDir });
+  await app.register(frontendFeature, {
+    webDistDir: config.webDistDir,
+    nodeEnv: config.nodeEnv,
+  });
 
   return app;
 }

@@ -18,6 +18,7 @@ export const healthFeature: FastifyPluginAsync<HealthFeatureOptions> = async (ap
   typedApp.get(
     "/healthz",
     {
+      logLevel: "warn",
       schema: {
         tags: ["health"],
         summary: "Liveness probe",
@@ -34,6 +35,7 @@ export const healthFeature: FastifyPluginAsync<HealthFeatureOptions> = async (ap
   typedApp.get(
     "/readyz",
     {
+      logLevel: "warn",
       schema: {
         tags: ["health"],
         summary: "Readiness probe",

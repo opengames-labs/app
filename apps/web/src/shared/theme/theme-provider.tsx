@@ -1,6 +1,28 @@
 import { createContext, useContext, useEffect, useState } from "react";
 
-type Theme = "dark" | "light" | "system";
+const VALID_THEMES = ["dark", "light", "system"] as const;
+type Theme = (typeof VALID_THEMES)[number];
+
+const DEFAULT_THEME_STORAGE_KEY = "opengames-theme";
+
+function parseStoredTheme(value: string | null): Theme | undefined {
+  return value !== null && (VALID_THEMES as readonly string[]).includes(value)
+    ? (value as Theme)
+    : undefined;
+}
+
+function readStoredTheme(storageKey: string, fallback: Theme): Theme {
+  if (typeof window === "undefined") {
+    return fallback;
+  }
+
+  try {
+    return parseStoredTheme(window.localStorage.getItem(storageKey)) ?? fallback;
+  } catch {
+    // Ignore storage failures in restricted browsing contexts.
+    return fallback;
+  }
+}
 
 type ThemeProviderProps = {
   children: React.ReactNode;
@@ -23,12 +45,10 @@ const ThemeProviderContext = createContext<ThemeProviderState>(initialState);
 export function ThemeProvider({
   children,
   defaultTheme = "system",
-  storageKey = "vite-ui-theme",
+  storageKey = DEFAULT_THEME_STORAGE_KEY,
   ...props
 }: ThemeProviderProps) {
-  const [theme, setTheme] = useState<Theme>(
-    () => (localStorage.getItem(storageKey) as Theme) || defaultTheme,
-  );
+  const [theme, setTheme] = useState<Theme>(() => readStoredTheme(storageKey, defaultTheme));
 
   useEffect(() => {
     const root = window.document.documentElement;
@@ -49,9 +69,13 @@ export function ThemeProvider({
 
   const value = {
     theme,
-    setTheme: (theme: Theme) => {
-      localStorage.setItem(storageKey, theme);
-      setTheme(theme);
+    setTheme: (nextTheme: Theme) => {
+      try {
+        window.localStorage.setItem(storageKey, nextTheme);
+      } catch {
+        // Ignore storage failures in restricted browsing contexts.
+      }
+      setTheme(nextTheme);
     },
   };
 
