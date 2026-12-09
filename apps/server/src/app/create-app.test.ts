@@ -92,4 +92,50 @@ describe("createApp error handling", () => {
     expect(body.error.message).not.toContain("secret_db_password_leak");
     expect(body.error.details).toBeUndefined();
   });
+
+  it("maps 415 unsupported media type to UNSUPPORTED_MEDIA_TYPE instead of INTERNAL_ERROR", async () => {
+    const app = await createTestApp();
+    app.post("/test/json", async () => ({ ok: true }));
+
+    const response = await app.inject({
+      method: "POST",
+      url: "/test/json",
+      headers: { "content-type": "application/xml" },
+      payload: "<root />",
+    });
+
+    expect(response.statusCode).toBe(415);
+    const body = apiErrorEnvelopeSchema.parse(response.json());
+    expect(body.error.code).toBe("UNSUPPORTED_MEDIA_TYPE");
+  });
+
+  it("maps malformed JSON request bodies to 400 BAD_REQUEST", async () => {
+    const app = await createTestApp();
+    app.post("/test/json", async () => ({ ok: true }));
+
+    const response = await app.inject({
+      method: "POST",
+      url: "/test/json",
+      headers: { "content-type": "application/json" },
+      payload: "{invalid json",
+    });
+
+    expect(response.statusCode).toBe(400);
+    const body = apiErrorEnvelopeSchema.parse(response.json());
+    expect(body.error.code).toBe("BAD_REQUEST");
+  });
+
+  it("maps unmapped 4xx statuses to BAD_REQUEST instead of INTERNAL_ERROR", async () => {
+    const app = await createTestApp();
+    app.get("/test/unmapped-4xx", async () => {
+      const error = Object.assign(new Error("Precondition required."), { statusCode: 428 });
+      throw error;
+    });
+
+    const response = await app.inject({ method: "GET", url: "/test/unmapped-4xx" });
+
+    expect(response.statusCode).toBe(428);
+    const body = apiErrorEnvelopeSchema.parse(response.json());
+    expect(body.error.code).toBe("BAD_REQUEST");
+  });
 });

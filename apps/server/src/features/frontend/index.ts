@@ -22,7 +22,6 @@ function isNonSpaPath(pathname: string): boolean {
 
 /**
  * Serves the pre-built React platform shell SPA from `apps/web/dist`.
- * Maps to `app.frontend` in `architecture/ARCHITECTURE.md`.
  *
  * When the build directory does not exist (for example, during backend-only
  * development before running `pnpm build`), the plugin logs and skips mounting

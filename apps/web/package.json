@@ -9,7 +9,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b --noEmit",
-    "openapi:types": "pnpm dlx --package=openapi-typescript@7.13.0 --package=typescript@5.9.3 openapi-typescript ../server/generated/openapi.json -o src/shared/api/schema.gen.ts",
+    "openapi:types": "openapi-typescript ../server/generated/openapi.json -o src/shared/api/schema.gen.ts",
     "preview": "vite preview",
     "test": "vitest run",
     "clean": "node -e \"import('node:fs').then(({rmSync})=>{rmSync('dist',{recursive:true,force:true});})\""
@@ -18,7 +18,7 @@
     "@base-ui/react": "^1.9.0",
     "@fontsource-variable/geist": "^5.3.1",
     "@hookform/resolvers": "^7.0.12",
-    "@opengames-labs/protocol": "^0.0.3",
+    "@opengames-labs/protocol": "^0.0.4",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/react-query": "^5.108.6",
     "@tanstack/react-router": "^1.171.0",
@@ -46,6 +46,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "jsdom": "^31.0.1",
+    "openapi-typescript": "^7.13.0",
     "typescript": "~7.0.2",
     "vite": "^8.4.0"
   }

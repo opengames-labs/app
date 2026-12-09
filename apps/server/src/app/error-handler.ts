@@ -3,11 +3,15 @@ import type { FastifyError, FastifyInstance, FastifyReply, FastifyRequest } from
 import { hasZodFastifySchemaValidationErrors } from "fastify-type-provider-zod";
 
 const HTTP_STATUS_TO_ERROR_CODE: Readonly<Record<number, ErrorCode>> = {
-  400: "VALIDATION_ERROR",
+  400: "BAD_REQUEST",
   401: "UNAUTHORIZED",
   403: "FORBIDDEN",
   404: "NOT_FOUND",
+  405: "METHOD_NOT_ALLOWED",
+  408: "REQUEST_TIMEOUT",
   413: "PAYLOAD_TOO_LARGE",
+  415: "UNSUPPORTED_MEDIA_TYPE",
+  422: "VALIDATION_ERROR",
   429: "RATE_LIMITED",
   503: "SERVICE_UNAVAILABLE",
 };
@@ -54,7 +58,9 @@ export function registerErrorHandlers(app: FastifyInstance): void {
         "statusCode" in error && typeof error.statusCode === "number" && error.statusCode >= 400
           ? error.statusCode
           : 500;
-      const code = HTTP_STATUS_TO_ERROR_CODE[statusCode] ?? "INTERNAL_ERROR";
+      const code =
+        HTTP_STATUS_TO_ERROR_CODE[statusCode] ??
+        (statusCode >= 500 ? "INTERNAL_ERROR" : "BAD_REQUEST");
 
       if (statusCode >= 500) {
         request.log.error({ err: error }, "Unhandled server error");
