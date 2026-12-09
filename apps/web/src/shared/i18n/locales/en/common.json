@@ -1,0 +1,26 @@
+{
+  "app": {
+    "name": "OpenGames",
+    "tagline": "Self-hostable open-source browser game platform"
+  },
+  "health": {
+    "title": "Platform Shell Ready",
+    "description": "The OpenGames workspace is bootstrapped and connected to the Fastify backend.",
+    "statusLabel": "Backend liveness (/healthz)",
+    "statusChecking": "Checking...",
+    "statusHealthy": "Healthy (ok)",
+    "statusUnavailable": "Unavailable",
+    "refresh": "Re-check health"
+  },
+  "theme": {
+    "toggle": "Toggle theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "language": {
+    "toggle": "Change language",
+    "en": "English",
+    "de": "Deutsch"
+  }
+}

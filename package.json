@@ -1,0 +1,40 @@
+{
+  "name": "opengames-app",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0",
+  "packageManager": "pnpm@12.26.0",
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.26.0",
+      "onFail": "download"
+    }
+  },
+  "engines": {
+    "node": ">=22.23.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/opengames-labs/app.git"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel -r dev",
+    "build": "pnpm --filter @opengames-labs/app-web build && pnpm --filter @opengames-labs/app-server build",
+    "openapi:generate": "pnpm --filter @opengames-labs/app-server openapi:generate && pnpm --filter @opengames-labs/app-web openapi:types",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "biome lint .",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
+    "check": "biome check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "clean": "pnpm -r clean"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
+    "@types/node": "^22.20.7",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
