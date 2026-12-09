@@ -1,4 +1,4 @@
-import type { FastifyServerOptions } from "fastify";
+import { type Logger, type LoggerOptions, pino } from "pino";
 import type { AppConfig } from "../config/index.ts";
 
 /**
@@ -11,13 +11,12 @@ const REDACTED_LOG_PATHS = [
 ];
 
 /**
- * Builds Pino logger options for Fastify.
- * Emits structured JSON in production and human-readable output in local dev.
+ * Creates the Pino logger shared by Fastify (`loggerInstance`) and startup
+ * error handling. Uses colorized `pino-pretty` output only when `nodeEnv` is
+ * `"development"`, falling back to structured JSON otherwise.
  */
-export function createLoggerOptions(
-  config: Pick<AppConfig, "nodeEnv" | "logLevel">,
-): FastifyServerOptions["logger"] {
-  const baseOptions = {
+export function createLogger(config: Pick<AppConfig, "nodeEnv" | "logLevel">): Logger {
+  const baseOptions: LoggerOptions = {
     level: config.logLevel,
     redact: {
       paths: REDACTED_LOG_PATHS,
@@ -26,7 +25,7 @@ export function createLoggerOptions(
   };
 
   if (config.nodeEnv === "development") {
-    return {
+    return pino({
       ...baseOptions,
       transport: {
         target: "pino-pretty",
@@ -36,8 +35,8 @@ export function createLoggerOptions(
           ignore: "pid,hostname",
         },
       },
-    };
+    });
   }
 
-  return baseOptions;
+  return pino(baseOptions);
 }

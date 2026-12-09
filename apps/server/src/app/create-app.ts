@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
-import Fastify, { type FastifyInstance } from "fastify";
+import Fastify, { type FastifyBaseLogger, type FastifyInstance } from "fastify";
 import { serializerCompiler, validatorCompiler } from "fastify-type-provider-zod";
 import { type AppConfig, loadConfig } from "../config/index.ts";
 import { frontendFeature } from "../features/frontend/index.ts";
 import { healthFeature } from "../features/health/index.ts";
 import { placeholderFeature } from "../features/placeholder/index.ts";
 import { registerErrorHandlers } from "./error-handler.ts";
-import { createLoggerOptions } from "./logger.ts";
+import { createLogger } from "./logger.ts";
 import { registerOpenApi } from "./openapi.ts";
 
 export interface CreateAppOptions {
@@ -24,8 +24,9 @@ export async function createApp(options: CreateAppOptions = {}): Promise<Fastify
     ...options.config,
   };
 
+  const logger: FastifyBaseLogger = createLogger(config);
   const app = Fastify({
-    logger: createLoggerOptions(config),
+    loggerInstance: logger,
     genReqId: () => `req_${randomUUID()}`,
   });
 

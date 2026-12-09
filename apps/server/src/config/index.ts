@@ -13,18 +13,42 @@ const originSchema = z
   }, "Must be an http(s) origin without path, query, or hash (e.g. https://opengames.example.com)")
   .transform((value) => new URL(value).origin);
 
-const configSchema = z.object({
-  nodeEnv: z.enum(["development", "test", "production"]).default("development"),
-  host: z.string().min(1).default("0.0.0.0"),
-  port: z.coerce.number().int().min(1).max(65535).default(8080),
-  logLevel: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).optional(),
-  webDistDir: z.string().min(1).optional(),
-  appOrigin: originSchema.optional(),
-  gamesOrigin: originSchema.optional(),
+export const nodeEnvSchema = z.enum(["development", "test", "production"]);
+export type NodeEnv = z.infer<typeof nodeEnvSchema>;
+
+const envSchema = z.object({
+  NODE_ENV: nodeEnvSchema.default("development"),
+  HOST: z.string().min(1).default("0.0.0.0"),
+  PORT: z.coerce.number().int().min(1).max(65535).default(8080),
+  LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).optional(),
+  WEB_DIST_DIR: z.string().min(1).optional(),
+  APP_ORIGIN: originSchema.optional(),
+  GAMES_ORIGIN: originSchema.optional(),
 });
 
+export interface ConfigIssue {
+  envVar: string;
+  message: string;
+}
+
+/**
+ * Thrown when environment variable validation fails at startup.
+ * Reports exact env var names (for example `PORT`) rather than internal
+ * camelCase config keys so operators can fix misconfigurations immediately.
+ */
+export class ConfigError extends Error {
+  readonly issues: readonly ConfigIssue[];
+
+  constructor(issues: readonly ConfigIssue[], options?: ErrorOptions) {
+    const summary = issues.map((issue) => `${issue.envVar}: ${issue.message}`).join("; ");
+    super(`Invalid environment configuration (${summary})`, options);
+    this.name = "ConfigError";
+    this.issues = issues;
+  }
+}
+
 export interface AppConfig {
-  nodeEnv: "development" | "test" | "production";
+  nodeEnv: NodeEnv;
   host: string;
   port: number;
   logLevel: "fatal" | "error" | "warn" | "info" | "debug" | "trace" | "silent";
@@ -54,25 +78,34 @@ const DEFAULT_WEB_DIST_DIR = resolve(fileURLToPath(new URL("../../../web/dist", 
  * so tests can supply explicit overrides without mutating `process.env`.
  */
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
-  const parsed = configSchema.parse({
-    nodeEnv: env.NODE_ENV || undefined,
-    host: env.HOST || undefined,
-    port: env.PORT || undefined,
-    logLevel: env.LOG_LEVEL || undefined,
-    webDistDir: env.WEB_DIST_DIR || undefined,
-    appOrigin: env.APP_ORIGIN || undefined,
-    gamesOrigin: env.GAMES_ORIGIN || undefined,
+  const result = envSchema.safeParse({
+    NODE_ENV: env.NODE_ENV || undefined,
+    HOST: env.HOST || undefined,
+    PORT: env.PORT || undefined,
+    LOG_LEVEL: env.LOG_LEVEL || undefined,
+    WEB_DIST_DIR: env.WEB_DIST_DIR || undefined,
+    APP_ORIGIN: env.APP_ORIGIN || undefined,
+    GAMES_ORIGIN: env.GAMES_ORIGIN || undefined,
   });
 
-  const defaultLogLevel = parsed.nodeEnv === "test" ? "silent" : "info";
+  if (!result.success) {
+    const issues: ConfigIssue[] = result.error.issues.map((issue) => ({
+      envVar: issue.path.join(".") || "ENV",
+      message: issue.message,
+    }));
+    throw new ConfigError(issues, { cause: result.error });
+  }
+
+  const parsed = result.data;
+  const defaultLogLevel = parsed.NODE_ENV === "test" ? "silent" : "info";
 
   return {
-    nodeEnv: parsed.nodeEnv,
-    host: parsed.host,
-    port: parsed.port,
-    logLevel: parsed.logLevel ?? defaultLogLevel,
-    webDistDir: parsed.webDistDir ? resolve(parsed.webDistDir) : DEFAULT_WEB_DIST_DIR,
-    appOrigin: parsed.appOrigin ?? `http://localhost:${parsed.port}`,
-    gamesOrigin: parsed.gamesOrigin,
+    nodeEnv: parsed.NODE_ENV,
+    host: parsed.HOST,
+    port: parsed.PORT,
+    logLevel: parsed.LOG_LEVEL ?? defaultLogLevel,
+    webDistDir: parsed.WEB_DIST_DIR ? resolve(parsed.WEB_DIST_DIR) : DEFAULT_WEB_DIST_DIR,
+    appOrigin: parsed.APP_ORIGIN ?? `http://localhost:${parsed.PORT}`,
+    gamesOrigin: parsed.GAMES_ORIGIN,
   };
 }
