@@ -7,7 +7,7 @@ import { defineConfig, loadEnv } from "vite";
 
 const workspaceRoot = resolve(fileURLToPath(new URL("../..", import.meta.url)));
 const srcDir = resolve(fileURLToPath(new URL("./src", import.meta.url)));
-const DEFAULT_SERVER_PORT = "8080";
+const DEFAULT_SERVER_PORT = "6490";
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {

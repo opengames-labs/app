@@ -7,9 +7,9 @@ describe("loadConfig", () => {
 
     expect(config.nodeEnv).toBe("development");
     expect(config.host).toBe("0.0.0.0");
-    expect(config.port).toBe(8080);
+    expect(config.port).toBe(6490);
     expect(config.logLevel).toBe("info");
-    expect(config.appOrigin).toBe("http://localhost:8080");
+    expect(config.appOrigin).toBe("http://localhost:6490");
     expect(config.gamesOrigin).toBeUndefined();
   });
 
@@ -25,9 +25,9 @@ describe("loadConfig", () => {
 
     expect(config.nodeEnv).toBe("development");
     expect(config.host).toBe("0.0.0.0");
-    expect(config.port).toBe(8080);
+    expect(config.port).toBe(6490);
     expect(config.logLevel).toBe("info");
-    expect(config.appOrigin).toBe("http://localhost:8080");
+    expect(config.appOrigin).toBe("http://localhost:6490");
     expect(config.gamesOrigin).toBeUndefined();
   });
 

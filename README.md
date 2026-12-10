@@ -40,7 +40,7 @@ app/
 ```sh
 cp .env.example .env        # Optional: customize local server env vars (loaded natively via --env-file-if-exists)
 pnpm install --frozen-lockfile
-pnpm dev                    # Run Fastify (tsx watch, :8080) and Vite dev server (:5173) in parallel
+pnpm dev                    # Run Fastify (tsx watch, :6490) and Vite dev server (:5173) in parallel
 ```
 
 Backing services (PostgreSQL, Valkey, Garage) are managed in `opengames-labs/deployments`.
@@ -56,7 +56,7 @@ Run workspace commands from the repository root (or prefix with `pnpm -w` from i
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm dev              # Run Fastify (tsx watch, :8080) and Vite dev server (:5173) in parallel
+pnpm dev              # Run Fastify (tsx watch, :6490) and Vite dev server (:5173) in parallel
 pnpm build            # Build React SPA (apps/web/dist) and Fastify server (apps/server/dist)
 pnpm openapi:generate # Export OpenAPI JSON from Fastify + generate typed web API schema
 pnpm typecheck        # Strict TypeScript checks across all workspace apps
@@ -70,5 +70,5 @@ pnpm test             # Run server (Node) and web (jsdom) Vitest suites
 
 ```sh
 docker build -f Containerfile -t opengames-app .
-docker run --rm -p 8080:8080 --read-only --cap-drop=ALL --security-opt=no-new-privileges:true opengames-app
+docker run --rm -p 6490:6490 --read-only --cap-drop=ALL --security-opt=no-new-privileges:true opengames-app
 ```
