@@ -16,11 +16,6 @@ const HTTP_STATUS_TO_ERROR_CODE: Readonly<Record<number, ErrorCode>> = {
   503: "SERVICE_UNAVAILABLE",
 };
 
-/**
- * Registers Fastify's global error and 404 handlers so every failed HTTP
- * response conforms to the canonical `@opengames-labs/protocol` error envelope
- * without leaking stack traces or internal secrets.
- */
 export function registerErrorHandlers(app: FastifyInstance): void {
   app.setNotFoundHandler((request: FastifyRequest, reply: FastifyReply) => {
     return reply.status(404).send(

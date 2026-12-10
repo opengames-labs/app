@@ -13,9 +13,6 @@ export interface HealthFeatureOptions {
   }>;
 }
 
-/**
- * Unauthenticated liveness (`/healthz`) and readiness (`/readyz`) probe routes.
- */
 export const healthFeature: FastifyPluginAsync<HealthFeatureOptions> = async (app, options) => {
   const typedApp = app.withTypeProvider<ZodTypeProvider>();
 

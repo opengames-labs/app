@@ -5,15 +5,10 @@ import type { FastifyPluginAsync } from "fastify";
 import type { AppConfig } from "../../config/index.ts";
 
 export interface FrontendFeatureOptions {
-  /** Absolute path to the pre-built React SPA bundle (`apps/web/dist`). */
   webDistDir: string;
-  /** Runtime environment; missing bundles throw in `production` and warn otherwise. */
   nodeEnv?: AppConfig["nodeEnv"];
 }
 
-/**
- * Backend route prefixes that must never fall back to the React SPA `index.html`.
- */
 const NON_SPA_PREFIXES = ["/api", "/internal", "/ws", "/socket.io"];
 
 function isNonSpaPath(pathname: string): boolean {
@@ -22,13 +17,6 @@ function isNonSpaPath(pathname: string): boolean {
   );
 }
 
-/**
- * Serves the pre-built React platform shell SPA from `apps/web/dist`.
- *
- * When the build directory does not exist, startup fails fast in `production`
- * (preventing a broken container from passing health checks) and skips static
- * hosting cleanly in `development`/`test`.
- */
 export const frontendFeature: FastifyPluginAsync<FrontendFeatureOptions> = async (app, options) => {
   const webDistDir = resolve(options.webDistDir);
   const indexHtmlPath = join(webDistDir, "index.html");

@@ -32,11 +32,6 @@ export interface ConfigIssue {
   message: string;
 }
 
-/**
- * Thrown when environment variable validation fails at startup.
- * Reports exact env var names (for example `PORT`) rather than internal
- * camelCase config keys so operators can fix misconfigurations immediately.
- */
 export class ConfigError extends Error {
   readonly issues: readonly ConfigIssue[];
 
@@ -54,20 +49,8 @@ export interface AppConfig {
   port: number;
   logLevel: z.infer<typeof logLevelSchema>;
   webDistDir: string;
-  /**
-   * Public origin where the OpenGames platform itself is hosted
-   * (e.g. `https://opengames.example.com`). Used for auth cookies, CSP
-   * `frame-ancestors`/`connect-src`, and Host-Bridge origin checks.
-   */
   appOrigin: string;
-  /**
-   * Optional dedicated origin for serving sandboxed game client iframes
-   * (e.g. `https://games.opengames.example.com`).
-   * - When set: iframes load from this origin with `sandbox="allow-scripts allow-same-origin"`
-   *   so game assets remain isolated from platform cookies while keeping engine IndexedDB caches.
-   * - When omitted: games are served on `appOrigin` inside an opaque-origin iframe
-   *   (`sandbox="allow-scripts"` only, no extra subdomain required).
-   */
+  /** Dedicated game iframe origin for cookie isolation with IndexedDB support. When omitted, games use an opaque sandbox on `appOrigin`. */
   gamesOrigin?: string | undefined;
 }
 
@@ -82,11 +65,6 @@ function normalizeEnv(env: NodeJS.ProcessEnv): Record<string, string | undefined
   return normalized;
 }
 
-/**
- * Validates raw environment variables into a typed application configuration.
- * Loaded once at startup and injected into `createApp` / features via options
- * so tests can supply explicit overrides without mutating `process.env`.
- */
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   const result = envSchema.safeParse(normalizeEnv(env));
 

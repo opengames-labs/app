@@ -13,11 +13,6 @@ export interface CreateAppOptions {
   config?: Partial<AppConfig>;
 }
 
-/**
- * Composition root for the OpenGames App Fastify modular monolith.
- * Wires shared infrastructure (Zod compilers, Pino logging, canonical error
- * handling) and registers every feature boundary in deterministic order.
- */
 export async function createApp(options: CreateAppOptions = {}): Promise<FastifyInstance> {
   const config: AppConfig = {
     ...loadConfig(),
@@ -36,7 +31,6 @@ export async function createApp(options: CreateAppOptions = {}): Promise<Fastify
   registerErrorHandlers(app);
   await registerOpenApi(app);
 
-  // Core probe and domain feature boundaries (registered before SPA fallback).
   await app.register(healthFeature);
   await app.register(placeholderFeature);
 
