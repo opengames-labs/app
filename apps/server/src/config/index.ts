@@ -15,11 +15,13 @@ const originSchema = z
 
 export const nodeEnvSchema = z.enum(["development", "test", "production"]);
 
+const logLevelSchema = z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]);
+
 const envSchema = z.object({
   NODE_ENV: nodeEnvSchema.default("development"),
   HOST: z.string().min(1).default("0.0.0.0"),
   PORT: z.coerce.number().int().min(1).max(65535).default(6490),
-  LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).optional(),
+  LOG_LEVEL: logLevelSchema.optional(),
   WEB_DIST_DIR: z.string().min(1).optional(),
   APP_ORIGIN: originSchema.optional(),
   GAMES_ORIGIN: originSchema.optional(),
@@ -50,7 +52,7 @@ export interface AppConfig {
   nodeEnv: z.infer<typeof nodeEnvSchema>;
   host: string;
   port: number;
-  logLevel: "fatal" | "error" | "warn" | "info" | "debug" | "trace" | "silent";
+  logLevel: z.infer<typeof logLevelSchema>;
   webDistDir: string;
   /**
    * Public origin where the OpenGames platform itself is hosted
