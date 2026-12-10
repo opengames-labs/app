@@ -20,6 +20,7 @@ describe("ThemeProvider", () => {
     vi.restoreAllMocks();
     window.localStorage.clear();
     document.documentElement.classList.remove("light", "dark");
+    document.documentElement.style.colorScheme = "";
   });
 
   it("reads a valid stored theme from the default opengames-theme key", () => {
@@ -33,6 +34,7 @@ describe("ThemeProvider", () => {
 
     expect(screen.getByTestId("current-theme")).toHaveTextContent("dark");
     expect(document.documentElement).toHaveClass("dark");
+    expect(document.documentElement.style.colorScheme).toBe("dark");
   });
 
   it("falls back to defaultTheme when localStorage contains an invalid value", () => {
