@@ -65,3 +65,10 @@ pnpm format:check     # Biome format verification
 pnpm check            # Combined Biome lint + format + import sorting
 pnpm test             # Run server (Node) and web (jsdom) Vitest suites
 ```
+
+## Container
+
+```sh
+docker build -f Containerfile -t opengames-app .
+docker run --rm -p 8080:8080 --read-only --cap-drop=ALL --security-opt=no-new-privileges:true opengames-app
+```
