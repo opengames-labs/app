@@ -36,7 +36,7 @@ COPY --from=build --chown=0:0 /workspace/apps/server/dist /app/apps/server/dist
 COPY --from=build --chown=0:0 /workspace/apps/web/dist /app/apps/web/dist
 
 WORKDIR /app/apps/server
-USER 1000:1000
+USER 65532:65532
 EXPOSE 8080
 
 HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
