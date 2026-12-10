@@ -14,7 +14,6 @@ const originSchema = z
   .transform((value) => new URL(value).origin);
 
 export const nodeEnvSchema = z.enum(["development", "test", "production"]);
-export type NodeEnv = z.infer<typeof nodeEnvSchema>;
 
 const envSchema = z.object({
   NODE_ENV: nodeEnvSchema.default("development"),
@@ -48,7 +47,7 @@ export class ConfigError extends Error {
 }
 
 export interface AppConfig {
-  nodeEnv: NodeEnv;
+  nodeEnv: z.infer<typeof nodeEnvSchema>;
   host: string;
   port: number;
   logLevel: "fatal" | "error" | "warn" | "info" | "debug" | "trace" | "silent";

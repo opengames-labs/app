@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { extname, join, sep } from "node:path";
+import { extname, join, resolve, sep } from "node:path";
 import fastifyStatic from "@fastify/static";
 import type { FastifyPluginAsync } from "fastify";
 import type { AppConfig } from "../../config/index.ts";
@@ -30,24 +30,22 @@ function isNonSpaPath(pathname: string): boolean {
  * hosting cleanly in `development`/`test`.
  */
 export const frontendFeature: FastifyPluginAsync<FrontendFeatureOptions> = async (app, options) => {
-  const indexHtmlPath = join(options.webDistDir, "index.html");
+  const webDistDir = resolve(options.webDistDir);
+  const indexHtmlPath = join(webDistDir, "index.html");
   if (!existsSync(indexHtmlPath)) {
     if (options.nodeEnv === "production") {
       throw new Error(
         `Frontend dist bundle not found at "${indexHtmlPath}". Build apps/web or configure WEB_DIST_DIR.`,
       );
     }
-    app.log.warn(
-      { webDistDir: options.webDistDir },
-      "Frontend dist directory not found; skipping static SPA hosting",
-    );
+    app.log.warn({ webDistDir }, "Frontend dist directory not found; skipping static SPA hosting");
     return;
   }
 
-  const assetsDirPrefix = `${join(options.webDistDir, "assets")}${sep}`;
+  const assetsDirPrefix = `${join(webDistDir, "assets")}${sep}`;
 
   await app.register(fastifyStatic, {
-    root: options.webDistDir,
+    root: webDistDir,
     prefix: "/",
     wildcard: false,
     setHeaders(reply, filePath) {
