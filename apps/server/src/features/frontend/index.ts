@@ -38,7 +38,7 @@ export const frontendFeature: FastifyPluginAsync<FrontendFeatureOptions> = async
         `Frontend dist bundle not found at "${indexHtmlPath}". Build apps/web or configure WEB_DIST_DIR.`,
       );
     }
-    app.log.warn({ webDistDir }, "Frontend dist directory not found; skipping static SPA hosting");
+    app.log.warn({ webDistDir }, "Frontend dist directory not found, skipping static SPA hosting");
     return;
   }
 

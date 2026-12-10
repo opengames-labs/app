@@ -7,27 +7,27 @@ describe("loadConfig", () => {
 
     expect(config.nodeEnv).toBe("development");
     expect(config.host).toBe("0.0.0.0");
-    expect(config.port).toBe(8080);
+    expect(config.port).toBe(6490);
     expect(config.logLevel).toBe("info");
-    expect(config.appOrigin).toBe("http://localhost:8080");
+    expect(config.appOrigin).toBe("http://localhost:6490");
     expect(config.gamesOrigin).toBeUndefined();
   });
 
-  it("treats empty-string env vars as unset and falls back to defaults", () => {
+  it("treats empty and whitespace-only env vars as unset and trims surrounding spaces", () => {
     const config = loadConfig({
-      NODE_ENV: "",
-      HOST: "",
-      PORT: "",
+      NODE_ENV: "  ",
+      HOST: "   ",
+      PORT: " 6495 ",
       LOG_LEVEL: "",
-      APP_ORIGIN: "",
+      APP_ORIGIN: "  ",
       GAMES_ORIGIN: "",
     });
 
     expect(config.nodeEnv).toBe("development");
     expect(config.host).toBe("0.0.0.0");
-    expect(config.port).toBe(8080);
+    expect(config.port).toBe(6495);
     expect(config.logLevel).toBe("info");
-    expect(config.appOrigin).toBe("http://localhost:8080");
+    expect(config.appOrigin).toBe("http://localhost:6495");
     expect(config.gamesOrigin).toBeUndefined();
   });
 

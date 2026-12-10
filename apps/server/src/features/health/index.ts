@@ -1,11 +1,15 @@
-import { healthResponseSchema, readinessResponseSchema } from "@opengames-labs/protocol";
+import {
+  healthResponseSchema,
+  type ReadinessCheckStatus,
+  readinessResponseSchema,
+} from "@opengames-labs/protocol";
 import type { FastifyPluginAsync } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 
 export interface HealthFeatureOptions {
   checkReadiness?: () => Promise<{
     ready: boolean;
-    checks?: Record<string, "ok" | "unavailable">;
+    checks?: Record<string, ReadinessCheckStatus>;
   }>;
 }
 

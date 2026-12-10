@@ -21,7 +21,7 @@ async function main(): Promise<void> {
       return;
     }
     isShuttingDown = true;
-    app.log.info({ signal }, "Received shutdown signal; closing Fastify server");
+    app.log.info({ signal }, "Received shutdown signal, closing Fastify server");
 
     try {
       await app.close();
