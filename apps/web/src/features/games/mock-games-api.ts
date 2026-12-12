@@ -1,4 +1,4 @@
-import type { CatalogGame, CatalogVersion } from "@opengames-labs/protocol";
+import type { CatalogVersion, GameSchema } from "@opengames-labs/protocol";
 import { createLocalStore } from "@/shared/lib/local-store";
 import { isCompatible } from "./catalog-check";
 
@@ -44,7 +44,7 @@ export interface InstallRequest {
   /** URL of the checked catalog. */
   source: string;
   sourceLabel: string;
-  game: CatalogGame;
+  game: GameSchema;
   release: CatalogVersion;
 }
 

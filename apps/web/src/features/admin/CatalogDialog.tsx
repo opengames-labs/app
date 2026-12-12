@@ -1,4 +1,4 @@
-import type { CatalogGame, CatalogVersion } from "@opengames-labs/protocol";
+import type { CatalogVersion, GameSchema } from "@opengames-labs/protocol";
 import { SDK_API_MAJOR } from "@opengames-labs/protocol";
 import { Download, Loader2, X } from "lucide-react";
 import type { ReactNode } from "react";
@@ -38,7 +38,7 @@ export interface CatalogDialogProps {
 type Blocker = "noRelease" | "incompatible" | "installed" | "installing";
 
 function blockerFor(
-  game: CatalogGame,
+  game: GameSchema,
   release: CatalogVersion | undefined,
   overview: GamesOverview | undefined,
 ): Blocker | null {
@@ -83,7 +83,7 @@ export function CatalogDialog({ checked, open, onOpenChange, onDownloaded }: Cat
 
 interface GameProps {
   checked: CheckedCatalog;
-  game: CatalogGame;
+  game: GameSchema;
   onDownloaded: () => void;
 }
 
@@ -128,7 +128,7 @@ function ManyGames({
   checked,
   games,
   onDownloaded,
-}: Omit<GameProps, "game"> & { games: CatalogGame[] }) {
+}: Omit<GameProps, "game"> & { games: GameSchema[] }) {
   const { t } = useTranslation();
 
   return (
@@ -201,7 +201,7 @@ function ReleaseFacts({
   game,
   release,
 }: {
-  game: CatalogGame;
+  game: GameSchema;
   release: CatalogVersion | undefined;
 }) {
   const { t, i18n } = useTranslation();

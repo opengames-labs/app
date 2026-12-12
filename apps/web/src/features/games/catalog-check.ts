@@ -1,9 +1,9 @@
 import {
   type Catalog,
-  type CatalogGame,
   type CatalogVersion,
   catalogSchema,
   compareCatalogVersions,
+  type GameSchema,
   SDK_API_MAJOR,
 } from "@opengames-labs/protocol";
 
@@ -121,7 +121,7 @@ export async function checkCatalog(input: string, signal?: AbortSignal): Promise
 }
 
 /** The newest stable release, or the newest pre-release when there is no stable one. */
-export function latestRelease(game: CatalogGame): CatalogVersion | undefined {
+export function latestRelease(game: GameSchema): CatalogVersion | undefined {
   const newestFirst = [...game.versions].sort((a, b) =>
     compareCatalogVersions(b.version, a.version),
   );

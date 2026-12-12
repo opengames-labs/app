@@ -5,6 +5,7 @@ import { useAccess } from "@/features/auth";
 import { useGames } from "@/features/games";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
+import { WavyGrid } from "./WavyGrid";
 
 export function HomePage() {
   const { t } = useTranslation();
@@ -12,7 +13,8 @@ export function HomePage() {
   const { can } = useAccess();
 
   return (
-    <main className="flex flex-1 flex-col items-center justify-center px-6 pb-14 text-center">
+    <main className="relative isolate flex flex-1 flex-col items-center justify-center overflow-hidden px-6 pb-14 text-center">
+      <WavyGrid />
       <Badge variant="outline" className="mb-6 h-6 px-3 text-muted-foreground">
         {t("home.pluginsInstalled", { count: installedCount })}
       </Badge>

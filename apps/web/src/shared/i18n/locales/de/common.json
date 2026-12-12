@@ -195,5 +195,11 @@
       "clear": "Leeren",
       "empty": "Noch keine Log-Ausgabe."
     }
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "description": "Unter dieser Adresse gibt es nichts. Der Link ist vielleicht veraltet oder die Seite wurde verschoben.",
+    "home": "Zur Startseite",
+    "catalog": "Spielekatalog öffnen"
   }
 }
