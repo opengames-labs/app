@@ -9,6 +9,7 @@ import {
   createAuth,
   createAuthGuards,
 } from "../features/auth/index.ts";
+import { avatarsFeature } from "../features/avatars/index.ts";
 import { frontendFeature } from "../features/frontend/index.ts";
 import { healthFeature } from "../features/health/index.ts";
 import { runtimeApiFeature } from "../features/runtime-api/index.ts";
@@ -107,6 +108,7 @@ export async function createApp(options: CreateAppOptions = {}): Promise<Fastify
           }
         : {},
     );
+    await app.register(avatarsFeature);
 
     await app.register(authFeature, {
       auth,
