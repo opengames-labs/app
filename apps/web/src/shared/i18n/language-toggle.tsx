@@ -14,7 +14,7 @@ export function LanguageToggle() {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="outline" size="icon" />}>
+      <DropdownMenuTrigger render={<Button variant="ghost" size="icon" />}>
         <Languages className="size-[1.2rem]" />
         <span className="sr-only">{t("language.toggle")}</span>
       </DropdownMenuTrigger>
