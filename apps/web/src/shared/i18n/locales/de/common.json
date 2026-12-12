@@ -4,13 +4,161 @@
     "tagline": "Selbst-hostbare Open-Source-Plattform für Browsergames"
   },
   "health": {
-    "title": "Plattform-Shell bereit",
-    "description": "Der OpenGames-Workspace ist eingerichtet und mit dem Fastify-Backend verbunden.",
-    "statusLabel": "Backend-Status (/healthz)",
-    "statusChecking": "Wird geprüft...",
-    "statusHealthy": "Erreichbar (ok)",
-    "statusUnavailable": "Nicht erreichbar",
-    "refresh": "Status erneut prüfen"
+    "statusChecking": "Backend wird geprüft…",
+    "statusHealthy": "Backend erreichbar · {{latency}} ms",
+    "statusUnavailable": "Backend nicht erreichbar"
+  },
+  "home": {
+    "pluginsInstalled_one": "{{count}} Plugin installiert",
+    "pluginsInstalled_other": "{{count}} Plugins installiert",
+    "openCatalog": "Spielekatalog öffnen",
+    "addGames": "Spiele hinzufügen"
+  },
+  "catalog": {
+    "title": "Spielekatalog",
+    "showList": "Als Liste anzeigen",
+    "showCards": "Als Karten anzeigen",
+    "empty": "Noch keine Spiele installiert.",
+    "installedOn": "Installiert am {{date}}",
+    "builtIn": "Integriert"
+  },
+  "auth": {
+    "action": "Anmelden / Registrieren",
+    "title": "Anmelden oder registrieren",
+    "description": "Gib deine E-Mail-Adresse ein, um fortzufahren.",
+    "emailLabel": "E-Mail",
+    "emailPlaceholder": "du@beispiel.de",
+    "submit": "Weiter",
+    "previewNote": "Nur Vorschau: Es gibt noch keine Passwörter und auf dem Server wird nichts gespeichert."
+  },
+  "userMenu": {
+    "open": "Menü öffnen",
+    "logout": "Abmelden",
+    "admin": "Verwaltung",
+    "leaderboard": "Bestenliste"
+  },
+  "profile": {
+    "title": "Profil",
+    "achievements": {
+      "title": "Erfolge",
+      "unlocked": "{{unlocked}} von {{total}} freigeschaltet",
+      "unlockedOn": "Freigeschaltet am {{date}}",
+      "locked": "Gesperrt",
+      "empty": "Noch keine Erfolge."
+    },
+    "playedGames": {
+      "title": "Gespielte Spiele",
+      "count_one": "{{count}} Spiel",
+      "count_other": "{{count}} Spiele",
+      "lastPlayed": "Zuletzt gespielt am {{date}}",
+      "playtime": "{{hours}} Std. {{minutes}} Min.",
+      "sessions_one": "{{count}} Sitzung",
+      "sessions_other": "{{count}} Sitzungen",
+      "empty": "Noch keine Spiele gespielt."
+    }
+  },
+  "leaderboard": {
+    "title": "Bestenliste",
+    "description": "Die besten Spieler:innen auf dieser Instanz.",
+    "empty": "Noch keine Punkte. Spiel eine Runde, um auf die Liste zu kommen."
+  },
+  "admin": {
+    "title": "Verwaltung",
+    "description": "Wer auf dieser Instanz was darf und welche Spiele sie anbietet.",
+    "noAccess": {
+      "title": "Nur für Admins",
+      "description": "Dein Konto kann Spielen beitreten, die Verwaltung dieser Instanz liegt aber bei den Admins.",
+      "back": "Zur Startseite"
+    },
+    "tabs": {
+      "users": "Nutzer",
+      "games": "Spiele"
+    },
+    "roles": {
+      "admin": "Admin",
+      "user": "Nutzer"
+    },
+    "users": {
+      "search": "Nach E-Mail suchen",
+      "count_one": "{{count}} Person registriert",
+      "count_other": "{{count}} Personen registriert",
+      "columnPerson": "Person",
+      "columnJoined": "Beigetreten",
+      "columnRole": "Rolle",
+      "you": "Du",
+      "roleFor": "Rolle von {{name}}",
+      "empty": "Bisher hat sich niemand registriert.",
+      "noMatch": "Niemand passt zu „{{query}}“.",
+      "lockedByEnv": "Admin über ADMIN_EMAILS",
+      "lockedSelf": "Deine eigene Rolle kannst du nicht ändern",
+      "rolesNote": "Admins können diese Seite öffnen und Nutzer sowie Spiele verwalten. Nutzer können Spielen beitreten. Wer sich registriert, startet als Nutzer."
+    },
+    "games": {
+      "sourceLabel": "Katalog-Link",
+      "sourcePlaceholder": "https://raw.githubusercontent.com/owner/game/main/catalog.json",
+      "sourceHint": "Link zur catalog.json eines Spiels. Sie wird gegen das OpenGames-Katalogschema geprüft, bevor etwas installiert wird. Installiere nur Spiele aus Quellen, denen du vertraust.",
+      "check": "Link prüfen",
+      "valid_one": "Gültiger Katalog mit {{count}} Spiel.",
+      "valid_other": "Gültiger Katalog mit {{count}} Spielen.",
+      "showDetails": "Details anzeigen",
+      "checkErrors": {
+        "INVALID_URL": "Füge einen https://-Link zu einer catalog.json ein.",
+        "UNREACHABLE": "Der Link konnte nicht geladen werden. Er muss öffentlich sein und Cross-Origin-Anfragen erlauben (raw.githubusercontent.com tut das).",
+        "HTTP_ERROR": "Der Link antwortete mit HTTP {{status}}.",
+        "NOT_JSON": "Der Link liefert kein JSON.",
+        "INVALID_SCHEMA": "Das ist kein gültiger OpenGames-Katalog:"
+      },
+      "moreIssues_one": "…und {{count}} weiteres Problem",
+      "moreIssues_other": "…und {{count}} weitere Probleme",
+      "installErrors": {
+        "INCOMPATIBLE": "Dieses Release braucht eine andere SDK-API, als diese Instanz nutzt.",
+        "ALREADY_INSTALLED": "Dieses Spiel ist bereits installiert.",
+        "ALREADY_QUEUED": "Dieses Spiel wird bereits installiert.",
+        "unknown": "Der Download konnte nicht gestartet werden. Versuch es noch einmal."
+      },
+      "dialog": {
+        "gameCount_one": "{{count}} Spiel in diesem Katalog",
+        "gameCount_other": "{{count}} Spiele in diesem Katalog",
+        "noGames": "Dieser Katalog enthält noch keine Spiele",
+        "version": "Version",
+        "preRelease": "Vorabversion",
+        "released": "Veröffentlicht",
+        "size": "Größe",
+        "sdk": "SDK-API",
+        "license": "Lizenz",
+        "homepage": "Website",
+        "blocked": {
+          "noRelease": "Noch keine Releases veröffentlicht, es gibt also nichts herunterzuladen.",
+          "incompatible": "Gebaut für SDK-API v{{major}}, diese Instanz nutzt aber v{{supported}}.",
+          "installed": "Bereits installiert.",
+          "installing": "Wird bereits installiert."
+        },
+        "download": "Herunterladen",
+        "cancel": "Abbrechen",
+        "close": "Schließen"
+      },
+      "installedHeading": "Installiert",
+      "count_one": "{{count}} Spiel",
+      "count_other": "{{count}} Spiele",
+      "columnGame": "Spiel",
+      "columnStatus": "Status",
+      "columnActions": "Aktionen",
+      "empty": "Noch keine Spiele installiert. Prüfe oben einen Katalog-Link, um das erste hinzuzufügen.",
+      "installedOn": "Installiert am {{date}}",
+      "state": {
+        "queued": "In der Warteschlange",
+        "downloading": "Wird heruntergeladen",
+        "installing": "Wird installiert",
+        "failed": "Fehlgeschlagen"
+      },
+      "retry": "Erneut versuchen",
+      "dismiss": "Verwerfen",
+      "uninstall": "Deinstallieren",
+      "uninstallNamed": "{{name}} deinstallieren",
+      "uninstallTitle": "{{name}} deinstallieren?",
+      "uninstallDescription": "Spieler können es dann nicht mehr starten. Du kannst es jederzeit wieder aus {{source}} installieren.",
+      "cancel": "Abbrechen"
+    }
   },
   "theme": {
     "toggle": "Design wechseln",
@@ -19,8 +167,33 @@
     "system": "System"
   },
   "language": {
+    "label": "Sprache",
     "toggle": "Sprache ändern",
     "en": "English",
     "de": "Deutsch"
+  },
+  "playDebug": {
+    "stagePlaceholder": "Hier erscheint das Spiel",
+    "volume": "Lautstärke",
+    "mute": "Stummschalten",
+    "unmute": "Ton an",
+    "enterFullscreen": "Vollbild",
+    "exitFullscreen": "Vollbild beenden",
+    "chat": {
+      "title": "Chat",
+      "online_one": "{{count}} Person online",
+      "online_other": "{{count}} Personen online",
+      "you": "Du",
+      "placeholder": "Nachricht schreiben…",
+      "send": "Senden",
+      "empty": "Noch keine Nachrichten."
+    },
+    "console": {
+      "open": "Konsole öffnen",
+      "title": "Konsole",
+      "description": "Log-Ausgabe des Spiel-Clients.",
+      "clear": "Leeren",
+      "empty": "Noch keine Log-Ausgabe."
+    }
   }
 }

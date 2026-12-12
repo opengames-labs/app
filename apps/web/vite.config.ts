@@ -24,6 +24,9 @@ export default defineConfig(({ mode }) => {
       react(),
       tailwindcss(),
     ],
+    define: {
+      "import.meta.env.ADMIN_EMAILS": JSON.stringify(env.ADMIN_EMAILS ?? ""),
+    },
     resolve: {
       alias: {
         "@": srcDir,

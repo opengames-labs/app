@@ -4,13 +4,161 @@
     "tagline": "Self-hostable open-source browser game platform"
   },
   "health": {
-    "title": "Platform Shell Ready",
-    "description": "The OpenGames workspace is bootstrapped and connected to the Fastify backend.",
-    "statusLabel": "Backend liveness (/healthz)",
-    "statusChecking": "Checking...",
-    "statusHealthy": "Healthy (ok)",
-    "statusUnavailable": "Unavailable",
-    "refresh": "Re-check health"
+    "statusChecking": "Checking backend…",
+    "statusHealthy": "Backend reachable · {{latency}} ms",
+    "statusUnavailable": "Backend unreachable"
+  },
+  "home": {
+    "pluginsInstalled_one": "{{count}} plugin installed",
+    "pluginsInstalled_other": "{{count}} plugins installed",
+    "openCatalog": "Open game catalogue",
+    "addGames": "Add games"
+  },
+  "catalog": {
+    "title": "Game catalogue",
+    "showList": "Show as list",
+    "showCards": "Show as cards",
+    "empty": "No games installed yet.",
+    "installedOn": "Installed {{date}}",
+    "builtIn": "Built-in"
+  },
+  "auth": {
+    "action": "Log in / Sign up",
+    "title": "Log in or sign up",
+    "description": "Enter your email to continue.",
+    "emailLabel": "Email",
+    "emailPlaceholder": "you@example.com",
+    "submit": "Continue",
+    "previewNote": "Preview only: there are no passwords yet and nothing is stored on the server."
+  },
+  "userMenu": {
+    "open": "Open menu",
+    "logout": "Log out",
+    "admin": "Admin",
+    "leaderboard": "Leaderboard"
+  },
+  "profile": {
+    "title": "Profile",
+    "achievements": {
+      "title": "Achievements",
+      "unlocked": "{{unlocked}} of {{total}} unlocked",
+      "unlockedOn": "Unlocked {{date}}",
+      "locked": "Locked",
+      "empty": "No achievements yet."
+    },
+    "playedGames": {
+      "title": "Games played",
+      "count_one": "{{count}} game",
+      "count_other": "{{count}} games",
+      "lastPlayed": "Last played {{date}}",
+      "playtime": "{{hours}} h {{minutes}} min",
+      "sessions_one": "{{count}} session",
+      "sessions_other": "{{count}} sessions",
+      "empty": "No games played yet."
+    }
+  },
+  "leaderboard": {
+    "title": "Leaderboard",
+    "description": "The top players on this instance.",
+    "empty": "No scores yet. Play a game to get on the board."
+  },
+  "admin": {
+    "title": "Admin",
+    "description": "Who can do what on this instance, and which games it offers.",
+    "noAccess": {
+      "title": "Admins only",
+      "description": "Your account can join games, but managing this instance is up to its admins.",
+      "back": "Back to start"
+    },
+    "tabs": {
+      "users": "Users",
+      "games": "Games"
+    },
+    "roles": {
+      "admin": "Admin",
+      "user": "User"
+    },
+    "users": {
+      "search": "Search by email",
+      "count_one": "{{count}} person registered",
+      "count_other": "{{count}} people registered",
+      "columnPerson": "Person",
+      "columnJoined": "Joined",
+      "columnRole": "Role",
+      "you": "You",
+      "roleFor": "Role for {{name}}",
+      "empty": "Nobody has signed up yet.",
+      "noMatch": "No one matches “{{query}}”.",
+      "lockedByEnv": "Admin through ADMIN_EMAILS",
+      "lockedSelf": "You can't change your own role",
+      "rolesNote": "Admins can open this page and manage users and games. Users can join games. Everyone who signs up starts as a user."
+    },
+    "games": {
+      "sourceLabel": "Catalog link",
+      "sourcePlaceholder": "https://raw.githubusercontent.com/owner/game/main/catalog.json",
+      "sourceHint": "Link to a game's catalog.json. It's checked against the OpenGames catalog schema before anything is installed. Only install games from sources you trust.",
+      "check": "Check link",
+      "valid_one": "Valid catalog with {{count}} game.",
+      "valid_other": "Valid catalog with {{count}} games.",
+      "showDetails": "Show details",
+      "checkErrors": {
+        "INVALID_URL": "Paste an https:// link to a catalog.json file.",
+        "UNREACHABLE": "The link couldn't be loaded. Make sure it's public and allows cross-origin requests (raw.githubusercontent.com does).",
+        "HTTP_ERROR": "The link answered with HTTP {{status}}.",
+        "NOT_JSON": "The link doesn't return JSON.",
+        "INVALID_SCHEMA": "This isn't a valid OpenGames catalog:"
+      },
+      "moreIssues_one": "…and {{count}} more problem",
+      "moreIssues_other": "…and {{count}} more problems",
+      "installErrors": {
+        "INCOMPATIBLE": "This release needs a different SDK API than this instance runs.",
+        "ALREADY_INSTALLED": "This game is already installed.",
+        "ALREADY_QUEUED": "This game is already being installed.",
+        "unknown": "The download couldn't be started. Try again."
+      },
+      "dialog": {
+        "gameCount_one": "{{count}} game in this catalog",
+        "gameCount_other": "{{count}} games in this catalog",
+        "noGames": "This catalog lists no games yet",
+        "version": "Version",
+        "preRelease": "pre-release",
+        "released": "Released",
+        "size": "Size",
+        "sdk": "SDK API",
+        "license": "License",
+        "homepage": "Homepage",
+        "blocked": {
+          "noRelease": "No releases published yet, so there's nothing to download.",
+          "incompatible": "Built for SDK API v{{major}}, but this instance runs v{{supported}}.",
+          "installed": "Already installed.",
+          "installing": "Already being installed."
+        },
+        "download": "Download",
+        "cancel": "Cancel",
+        "close": "Close"
+      },
+      "installedHeading": "Installed",
+      "count_one": "{{count}} game",
+      "count_other": "{{count}} games",
+      "columnGame": "Game",
+      "columnStatus": "Status",
+      "columnActions": "Actions",
+      "empty": "No games installed yet. Check a catalog link above to add the first one.",
+      "installedOn": "Installed {{date}}",
+      "state": {
+        "queued": "Queued",
+        "downloading": "Downloading",
+        "installing": "Installing",
+        "failed": "Failed"
+      },
+      "retry": "Retry",
+      "dismiss": "Dismiss",
+      "uninstall": "Uninstall",
+      "uninstallNamed": "Uninstall {{name}}",
+      "uninstallTitle": "Uninstall {{name}}?",
+      "uninstallDescription": "Players can no longer start it. You can install it again from {{source}}.",
+      "cancel": "Cancel"
+    }
   },
   "theme": {
     "toggle": "Toggle theme",
@@ -19,8 +167,33 @@
     "system": "System"
   },
   "language": {
+    "label": "Language",
     "toggle": "Change language",
     "en": "English",
     "de": "Deutsch"
+  },
+  "playDebug": {
+    "stagePlaceholder": "The game will appear here",
+    "volume": "Volume",
+    "mute": "Mute",
+    "unmute": "Unmute",
+    "enterFullscreen": "Fullscreen",
+    "exitFullscreen": "Exit fullscreen",
+    "chat": {
+      "title": "Chat",
+      "online_one": "{{count}} player online",
+      "online_other": "{{count}} players online",
+      "you": "You",
+      "placeholder": "Write a message…",
+      "send": "Send",
+      "empty": "No messages yet."
+    },
+    "console": {
+      "open": "Open console",
+      "title": "Console",
+      "description": "Log output from the game client.",
+      "clear": "Clear",
+      "empty": "No log output yet."
+    }
   }
 }

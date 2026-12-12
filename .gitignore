@@ -18,6 +18,9 @@ vite.config.ts.timestamp-*
 coverage/
 *.lcov
 
+# TanStack Router temp files
+**/.tanstack/tmp/
+
 # Logs and diagnostics
 logs/
 *.log
