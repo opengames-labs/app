@@ -156,4 +156,13 @@
   html {
     @apply font-sans;
   }
+  /* Same text-selection highlight as the documentation site. */
+  ::selection {
+    background-color: #000;
+    color: #fff;
+  }
+  .dark ::selection {
+    background-color: #fff;
+    color: #000;
+  }
 }

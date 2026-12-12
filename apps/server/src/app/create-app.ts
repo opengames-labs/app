@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import Fastify, { type FastifyBaseLogger, type FastifyInstance } from "fastify";
 import { serializerCompiler, validatorCompiler } from "fastify-type-provider-zod";
 import { type AppConfig, loadConfig } from "../config/index.ts";
+import { avatarsFeature } from "../features/avatars/index.ts";
 import { frontendFeature } from "../features/frontend/index.ts";
 import { healthFeature } from "../features/health/index.ts";
 import { placeholderFeature } from "../features/placeholder/index.ts";
@@ -32,6 +33,7 @@ export async function createApp(options: CreateAppOptions = {}): Promise<Fastify
   await registerOpenApi(app);
 
   await app.register(healthFeature);
+  await app.register(avatarsFeature);
   await app.register(placeholderFeature);
 
   // Register static React SPA hosting last so its catch-all never shadows server routes.

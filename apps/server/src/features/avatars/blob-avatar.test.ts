@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { blobAvatar, blobAvatarDataUri, seedHash } from "./blob-avatar";
+import { blobAvatar, blobAvatarDataUri, seedHash } from "./blob-avatar.ts";
 
 // FIPS 180-2 / NIST example vectors.
 const SHA_256_VECTORS: [string, string][] = [
