@@ -1,4 +1,4 @@
-import type { CatalogGame } from "@opengames-labs/protocol";
+import type { GameSchema } from "@opengames-labs/protocol";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   configureMockGamesApi,
@@ -18,7 +18,7 @@ const RELEASE = {
   sizeBytes: 1024,
 };
 
-const GAME: CatalogGame = {
+const GAME: GameSchema = {
   id: "space-duel",
   name: "Space Duel",
   description: "Two ships, one arena.",
