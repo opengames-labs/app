@@ -1,5 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <title>OpenGames</title>
-  <rect width="32" height="32" rx="8" fill="#171717" />
-  <circle cx="16" cy="16" r="8" stroke="#fafafa" stroke-width="2.5" />
+<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1080" height="1080" viewBox="0 0 1080 1080" xml:space="preserve">
+<desc>Created with Fabric.js 6.5.3</desc>
+<defs>
+</defs>
+<g transform="matrix(6.618 -1.4067 1.4067 6.618 539.9986 539.9986)"  >
+<rect style="stroke: none; stroke-width: 1; stroke-dasharray: none; stroke-linecap: butt; stroke-dashoffset: 0; stroke-linejoin: miter; stroke-miterlimit: 4; fill: rgb(34,34,34); fill-rule: nonzero; opacity: 1;"  x="-45" y="-68" rx="8" ry="8" width="90" height="136" />
+</g>
+<g transform="matrix(6.618 -1.4067 1.4067 6.618 546.6191 539.9991)"  >
+<path style="stroke: none; stroke-width: 1; stroke-dasharray: none; stroke-linecap: butt; stroke-dashoffset: 0; stroke-linejoin: miter; stroke-miterlimit: 4; fill: rgb(241,235,221); fill-rule: nonzero; opacity: 1;"  transform=" translate(-101, -80)" d="M 100 35 L 110 62 L 136 49 L 123 79 L 139 101 L 111 98 L 100 125 L 88 98 L 63 110 L 77 80 L 64 55 L 89 63 Z" stroke-linecap="round" />
+</g>
+<g transform="matrix(6.618 -1.4067 1.4067 6.618 540.0001 541.4049)"  >
+<circle style="stroke: none; stroke-width: 1; stroke-dasharray: none; stroke-linecap: butt; stroke-dashoffset: 0; stroke-linejoin: miter; stroke-miterlimit: 4; fill: rgb(34,34,34); fill-rule: nonzero; opacity: 1;"  cx="0" cy="0" r="11" />
+</g>
+<g transform="matrix(6.618 -1.4067 1.4067 6.618 244.2409 223.8398)"  >
+<circle style="stroke: none; stroke-width: 1; stroke-dasharray: none; stroke-linecap: butt; stroke-dashoffset: 0; stroke-linejoin: miter; stroke-miterlimit: 4; fill: rgb(197,45,60); fill-rule: nonzero; opacity: 1;"  cx="0" cy="0" r="4" />
+</g>
+<g transform="matrix(6.618 -1.4067 1.4067 6.618 835.7586 858.9699)"  >
+<circle style="stroke: none; stroke-width: 1; stroke-dasharray: none; stroke-linecap: butt; stroke-dashoffset: 0; stroke-linejoin: miter; stroke-miterlimit: 4; fill: rgb(197,45,60); fill-rule: nonzero; opacity: 1;"  cx="0" cy="0" r="4" />
+</g>
 </svg>

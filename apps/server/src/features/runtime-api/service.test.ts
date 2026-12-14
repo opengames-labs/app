@@ -284,7 +284,7 @@ describe("createRuntimeApiService", () => {
     });
   });
 
-  it("filters game_versions by active status in getServerBundle and putSingleplayerSave", async () => {
+  it("filters game_versions by active status in getServerBundle but allows draining saves in putSingleplayerSave", async () => {
     const { db, selectChains } = createMockDb([[], []]);
     const service = createRuntimeApiService({
       db,
@@ -318,7 +318,7 @@ describe("createRuntimeApiService", () => {
     expect(selectChains[0]?.orderBy).toHaveBeenCalledOnce();
 
     const saveWhere = pgDialect.sqlToQuery(selectChains[1]?.where.mock.calls[0]?.[0] as SQL);
-    expect(saveWhere.sql).toContain('"game_versions"."status"');
-    expect(saveWhere.params).toContain("active");
+    expect(saveWhere.sql).not.toContain('"game_versions"."status"');
+    expect(saveWhere.params).toEqual([SOURCE_ID, "orbit-solo", VALID_SHA256]);
   });
 });

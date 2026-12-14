@@ -26,14 +26,11 @@ declare module "fastify" {
 }
 
 export interface CreateAppOptions {
-  config?: Partial<AppConfig>;
+  config?: AppConfig;
 }
 
 export async function createApp(options: CreateAppOptions = {}): Promise<FastifyInstance> {
-  const config: AppConfig = {
-    ...loadConfig(),
-    ...options.config,
-  };
+  const config = options.config ?? loadConfig();
 
   const logger: FastifyBaseLogger = createLogger(config);
   const database = config.databaseUrl

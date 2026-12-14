@@ -3,6 +3,7 @@ import Fastify, { type FastifyInstance } from "fastify";
 import { serializerCompiler, validatorCompiler } from "fastify-type-provider-zod";
 import { afterEach, describe, expect, it } from "vitest";
 import { createApp } from "../../app/create-app.ts";
+import { loadConfig } from "../../config/index.ts";
 import { healthFeature } from "./index.ts";
 
 describe("health feature", () => {
@@ -19,7 +20,10 @@ describe("health feature", () => {
 
   it("serves GET /healthz and GET /readyz with 200 ok through createApp", async () => {
     const app = await createApp({
-      config: { webDistDir: "/non-existent" },
+      config: {
+        ...loadConfig({ NODE_ENV: "test" }),
+        webDistDir: "/non-existent",
+      },
     });
     apps.push(app);
 

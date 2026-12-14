@@ -406,6 +406,7 @@ export function createRuntimeApiService(options: RuntimeApiServiceOptions) {
     ): Promise<SingleplayerSavePutResponse> {
       assertStateByteLimit(payload.state, snapshotMaxBytes);
 
+      // Do not filter by active status so draining singleplayer rooms on recently disabled versions can still save.
       const [gameVersion] = await db
         .select({
           manifestJson: schema.gameVersions.manifestJson,
@@ -417,7 +418,6 @@ export function createRuntimeApiService(options: RuntimeApiServiceOptions) {
             eq(schema.gameVersions.catalogId, params.sourceId),
             eq(schema.gameVersions.gameId, params.gameId),
             eq(schema.gameVersions.sha256, payload.sha256),
-            eq(schema.gameVersions.status, "active"),
           ),
         )
         .limit(1);
