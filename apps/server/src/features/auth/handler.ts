@@ -3,15 +3,18 @@ import type { FastifyReply, FastifyRequest } from "fastify";
 import type { AuthInstance } from "./auth-instance.ts";
 import { toWebHeaders } from "./guards.ts";
 
-function serializeRequestBody(request: FastifyRequest): string | Uint8Array | undefined {
+function extractRequestBody(request: FastifyRequest): Uint8Array<ArrayBuffer> | string | undefined {
   if (request.method === "GET" || request.method === "HEAD") {
     return undefined;
   }
   if (request.body === undefined || request.body === null) {
     return undefined;
   }
-  if (typeof request.body === "string" || request.body instanceof Uint8Array) {
-    return request.body;
+  if (request.body instanceof Uint8Array) {
+    return request.body.byteLength > 0 ? Uint8Array.from(request.body) : undefined;
+  }
+  if (typeof request.body === "string") {
+    return request.body.length > 0 ? request.body : undefined;
   }
   return JSON.stringify(request.body);
 }
@@ -24,15 +27,14 @@ export function createBetterAuthRouteHandler(auth: AuthInstance | undefined, app
 
     const url = new URL(request.url, appOrigin);
     const headers = toWebHeaders(request.headers);
-    const body = serializeRequestBody(request);
+    const body = extractRequestBody(request);
 
     const init: RequestInit = {
       method: request.method,
       headers,
     };
+    headers.delete("content-length");
     if (body !== undefined) {
-      // Re-serialized JSON may differ in byte length from the incoming request header.
-      headers.delete("content-length");
       init.body = body;
     }
 

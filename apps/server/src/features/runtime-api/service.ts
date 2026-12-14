@@ -9,7 +9,7 @@ import {
   type SingleplayerSavePutResponse,
   type SingleplayerSaveResponse,
 } from "@opengames-labs/protocol";
-import { and, asc, desc, eq, lte } from "drizzle-orm";
+import { and, asc, desc, eq, lte, sql } from "drizzle-orm";
 import type { Database } from "../../shared/db/client.ts";
 import * as schema from "../../shared/db/schema/index.ts";
 import type { ObjectStorage, StoredObjectStream } from "../../shared/storage/index.ts";
@@ -118,6 +118,7 @@ export function createRuntimeApiService(options: RuntimeApiServiceOptions) {
           .select({
             id: schema.matches.id,
             sha256: schema.matches.sha256,
+            status: schema.matches.status,
             ownerEpoch: schema.matches.ownerEpoch,
             lastSnapshotRevision: schema.matches.lastSnapshotRevision,
           })
@@ -152,6 +153,14 @@ export function createRuntimeApiService(options: RuntimeApiServiceOptions) {
                 currentOwnerEpoch: match.ownerEpoch,
               },
             },
+          );
+        }
+
+        if (match.status === "finished" || match.status === "aborted") {
+          throw new OpenGamesError(
+            "BAD_REQUEST",
+            `Cannot save snapshot for ${match.status} match ${matchId}.`,
+            { details: { status: match.status } },
           );
         }
 
@@ -220,6 +229,7 @@ export function createRuntimeApiService(options: RuntimeApiServiceOptions) {
           .select({
             id: schema.matches.id,
             sha256: schema.matches.sha256,
+            status: schema.matches.status,
             ownerEpoch: schema.matches.ownerEpoch,
           })
           .from(schema.matches)
@@ -262,10 +272,18 @@ export function createRuntimeApiService(options: RuntimeApiServiceOptions) {
           .where(eq(schema.matchResults.matchId, matchId))
           .limit(1);
 
-        if (existingResult) {
+        if (existingResult || match.status === "finished") {
           throw new OpenGamesError(
             "ALREADY_EXISTS",
             `Result already recorded for match ${matchId}.`,
+          );
+        }
+
+        if (match.status === "aborted") {
+          throw new OpenGamesError(
+            "BAD_REQUEST",
+            `Cannot record result for aborted match ${matchId}.`,
+            { details: { status: match.status } },
           );
         }
 
@@ -323,27 +341,36 @@ export function createRuntimeApiService(options: RuntimeApiServiceOptions) {
         .limit(1);
 
       const [gameVersion] = await db
-        .select({ manifestJson: schema.gameVersions.manifestJson })
+        .select({
+          manifestJson: schema.gameVersions.manifestJson,
+          mode: schema.gameVersions.mode,
+        })
         .from(schema.gameVersions)
         .where(
-          save
-            ? and(
-                eq(schema.gameVersions.catalogId, params.sourceId),
-                eq(schema.gameVersions.gameId, params.gameId),
-                eq(schema.gameVersions.sha256, save.sha256),
-              )
-            : and(
-                eq(schema.gameVersions.catalogId, params.sourceId),
-                eq(schema.gameVersions.gameId, params.gameId),
-              ),
+          and(
+            eq(schema.gameVersions.catalogId, params.sourceId),
+            eq(schema.gameVersions.gameId, params.gameId),
+            eq(schema.gameVersions.status, "active"),
+          ),
         )
-        .orderBy(desc(schema.gameVersions.installedAt))
+        .orderBy(
+          ...(save ? [desc(sql`${schema.gameVersions.sha256} = ${save.sha256}`)] : []),
+          desc(schema.gameVersions.isDefault),
+          desc(schema.gameVersions.installedAt),
+        )
         .limit(1);
 
       if (!gameVersion) {
         throw new OpenGamesError(
           "NOT_FOUND",
           `Game ${params.sourceId}/${params.gameId} not found.`,
+        );
+      }
+
+      if (gameVersion.mode !== "singleplayer") {
+        throw new OpenGamesError(
+          "FORBIDDEN",
+          `Game ${params.sourceId}/${params.gameId} is not a singleplayer game.`,
         );
       }
 
@@ -377,7 +404,10 @@ export function createRuntimeApiService(options: RuntimeApiServiceOptions) {
       assertStateByteLimit(payload.state, snapshotMaxBytes);
 
       const [gameVersion] = await db
-        .select({ manifestJson: schema.gameVersions.manifestJson })
+        .select({
+          manifestJson: schema.gameVersions.manifestJson,
+          mode: schema.gameVersions.mode,
+        })
         .from(schema.gameVersions)
         .where(
           and(
@@ -392,6 +422,13 @@ export function createRuntimeApiService(options: RuntimeApiServiceOptions) {
         throw new OpenGamesError(
           "NOT_FOUND",
           `Game version ${params.sourceId}/${params.gameId}@${payload.sha256} not found.`,
+        );
+      }
+
+      if (gameVersion.mode !== "singleplayer") {
+        throw new OpenGamesError(
+          "FORBIDDEN",
+          `Game ${params.sourceId}/${params.gameId} is not a singleplayer game.`,
         );
       }
 

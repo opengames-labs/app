@@ -16,6 +16,12 @@ export interface AuthFeatureOptions {
 }
 
 export const authFeature: FastifyPluginAsync<AuthFeatureOptions> = async (app, options) => {
+  // Forward raw request bytes to Better Auth so empty JSON bodies and form-encoded callbacks work.
+  app.removeAllContentTypeParsers();
+  app.addContentTypeParser("*", { parseAs: "buffer" }, (_request, body, done) => {
+    done(null, body);
+  });
+
   const betterAuthHandler = createBetterAuthRouteHandler(options.auth, options.appOrigin);
 
   app.all("/api/auth/*", { schema: { hide: true } }, betterAuthHandler);
