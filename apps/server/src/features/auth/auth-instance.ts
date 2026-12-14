@@ -1,6 +1,7 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { admin } from "better-auth/plugins";
+import { adminAc, userAc } from "better-auth/plugins/admin/access";
 import type { Database } from "../../shared/db/client.ts";
 import * as schema from "../../shared/db/schema/index.ts";
 
@@ -32,6 +33,10 @@ export function createAuth(options: CreateAuthOptions) {
     },
     plugins: [
       admin({
+        roles: {
+          admin: adminAc,
+          player: userAc,
+        },
         defaultRole: "player",
         adminRoles: ["admin"],
       }),

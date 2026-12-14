@@ -1,5 +1,5 @@
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
-import { Pool } from "pg";
+import { Pool, type PoolClient } from "pg";
 import * as schema from "./schema/index.ts";
 
 const CONNECTION_TIMEOUT_MS = 5_000;
@@ -23,21 +23,34 @@ export function createDatabase(connectionString: string, onPoolError?: (error: E
     db,
     async checkHealth(): Promise<boolean> {
       let timer: ReturnType<typeof setTimeout> | undefined;
+      const timeoutPromise = new Promise<never>((_, reject) => {
+        timer = setTimeout(
+          () => reject(new Error("Database health check timed out")),
+          HEALTH_CHECK_TIMEOUT_MS,
+        );
+      });
+
+      const connectPromise = pool.connect();
+      let client: PoolClient | undefined;
+      let destroyClient = false;
       try {
-        await Promise.race([
-          pool.query("SELECT 1"),
-          new Promise<never>((_, reject) => {
-            timer = setTimeout(
-              () => reject(new Error("Database health check timed out")),
-              HEALTH_CHECK_TIMEOUT_MS,
-            );
-          }),
-        ]);
+        client = await Promise.race([connectPromise, timeoutPromise]);
+        await Promise.race([client.query("SELECT 1"), timeoutPromise]);
         return true;
       } catch {
+        destroyClient = true;
+        if (!client) {
+          void connectPromise.then(
+            (lateClient) => {
+              lateClient.release(true);
+            },
+            () => {},
+          );
+        }
         return false;
       } finally {
         clearTimeout(timer);
+        client?.release(destroyClient);
       }
     },
     async close(): Promise<void> {

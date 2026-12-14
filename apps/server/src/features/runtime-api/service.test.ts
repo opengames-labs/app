@@ -1,7 +1,11 @@
 import { OpenGamesError } from "@opengames-labs/protocol";
+import type { SQL } from "drizzle-orm";
+import { PgDialect } from "drizzle-orm/pg-core";
 import { describe, expect, it, vi } from "vitest";
 import type { Database } from "../../shared/db/client.ts";
 import { createRuntimeApiService } from "./service.ts";
+
+const pgDialect = new PgDialect();
 
 const VALID_SHA256 = "a".repeat(64);
 const MATCH_ID = "0194f2d8-0000-7000-8000-000000000001";
@@ -26,9 +30,12 @@ function createSelectChain(result: unknown[]) {
 
 function createMockDb(selectResults: unknown[][]) {
   let selectIndex = 0;
+  const selectChains: Array<ReturnType<typeof createSelectChain>> = [];
   const select = vi.fn(() => {
     const next = selectResults[selectIndex++] ?? [];
-    return createSelectChain(next);
+    const chain = createSelectChain(next);
+    selectChains.push(chain);
+    return chain;
   });
   const update = vi.fn();
   const insert = vi.fn();
@@ -40,7 +47,7 @@ function createMockDb(selectResults: unknown[][]) {
   });
 
   const db = { select, update, insert, delete: del, transaction } as unknown as Database;
-  return { db, select, update, insert, del };
+  return { db, select, selectChains, update, insert, del };
 }
 
 describe("createRuntimeApiService", () => {
@@ -228,5 +235,90 @@ describe("createRuntimeApiService", () => {
 
     expect(caught).toBeInstanceOf(OpenGamesError);
     expect((caught as OpenGamesError).code).toBe("FORBIDDEN");
+  });
+
+  it("reports receivedOwnerEpoch and currentOwnerEpoch on STALE_OWNER_EPOCH", async () => {
+    const { db } = createMockDb([
+      [
+        {
+          id: MATCH_ID,
+          sha256: VALID_SHA256,
+          status: "active",
+          ownerEpoch: 3,
+          lastSnapshotRevision: 1,
+        },
+      ],
+      [{ id: MATCH_ID, sha256: VALID_SHA256, status: "active", ownerEpoch: 3 }],
+    ]);
+
+    const service = createRuntimeApiService({
+      db,
+      snapshotRetentionCount: 10,
+      snapshotMaxBytes: 1_048_576,
+    });
+
+    await expect(
+      service.saveMatchSnapshot(MATCH_ID, {
+        sha256: VALID_SHA256,
+        saveSchemaVersion: 1,
+        ownerEpoch: 2,
+        expectedRevision: 1,
+        state: { turn: 2 },
+      }),
+    ).rejects.toMatchObject({
+      code: "STALE_OWNER_EPOCH",
+      statusCode: 409,
+      details: { receivedOwnerEpoch: 2, currentOwnerEpoch: 3 },
+    });
+
+    await expect(
+      service.recordMatchResult(MATCH_ID, {
+        sha256: VALID_SHA256,
+        ownerEpoch: 2,
+        outcome: { winner: USER_ID },
+      }),
+    ).rejects.toMatchObject({
+      code: "STALE_OWNER_EPOCH",
+      statusCode: 409,
+      details: { receivedOwnerEpoch: 2, currentOwnerEpoch: 3 },
+    });
+  });
+
+  it("filters game_versions by active status in getServerBundle and putSingleplayerSave", async () => {
+    const { db, selectChains } = createMockDb([[], []]);
+    const service = createRuntimeApiService({
+      db,
+      snapshotRetentionCount: 10,
+      snapshotMaxBytes: 1_048_576,
+    });
+
+    await expect(service.getServerBundle(VALID_SHA256)).rejects.toMatchObject({
+      code: "NOT_FOUND",
+      statusCode: 404,
+    });
+
+    await expect(
+      service.putSingleplayerSave(
+        { sourceId: SOURCE_ID, gameId: "orbit-solo", userId: USER_ID },
+        {
+          expectedRevision: 0,
+          saveSchemaVersion: 1,
+          sha256: VALID_SHA256,
+          state: { score: 10 },
+        },
+      ),
+    ).rejects.toMatchObject({
+      code: "NOT_FOUND",
+      statusCode: 404,
+    });
+
+    const bundleWhere = pgDialect.sqlToQuery(selectChains[0]?.where.mock.calls[0]?.[0] as SQL);
+    expect(bundleWhere.sql).toContain('"game_versions"."status"');
+    expect(bundleWhere.params).toContain("active");
+    expect(selectChains[0]?.orderBy).toHaveBeenCalledOnce();
+
+    const saveWhere = pgDialect.sqlToQuery(selectChains[1]?.where.mock.calls[0]?.[0] as SQL);
+    expect(saveWhere.sql).toContain('"game_versions"."status"');
+    expect(saveWhere.params).toContain("active");
   });
 });

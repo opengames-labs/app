@@ -85,7 +85,10 @@ export function createRuntimeApiService(options: RuntimeApiServiceOptions) {
           s3ServerKey: schema.gameVersions.s3ServerKey,
         })
         .from(schema.gameVersions)
-        .where(eq(schema.gameVersions.sha256, sha256))
+        .where(
+          and(eq(schema.gameVersions.sha256, sha256), eq(schema.gameVersions.status, "active")),
+        )
+        .orderBy(asc(schema.gameVersions.installedAt))
         .limit(1);
 
       if (!gameVersion) {
@@ -149,7 +152,7 @@ export function createRuntimeApiService(options: RuntimeApiServiceOptions) {
             `Owner epoch ${payload.ownerEpoch} does not match current epoch ${match.ownerEpoch}.`,
             {
               details: {
-                expectedOwnerEpoch: payload.ownerEpoch,
+                receivedOwnerEpoch: payload.ownerEpoch,
                 currentOwnerEpoch: match.ownerEpoch,
               },
             },
@@ -259,7 +262,7 @@ export function createRuntimeApiService(options: RuntimeApiServiceOptions) {
             `Owner epoch ${payload.ownerEpoch} does not match current epoch ${match.ownerEpoch}.`,
             {
               details: {
-                expectedOwnerEpoch: payload.ownerEpoch,
+                receivedOwnerEpoch: payload.ownerEpoch,
                 currentOwnerEpoch: match.ownerEpoch,
               },
             },
@@ -414,6 +417,7 @@ export function createRuntimeApiService(options: RuntimeApiServiceOptions) {
             eq(schema.gameVersions.catalogId, params.sourceId),
             eq(schema.gameVersions.gameId, params.gameId),
             eq(schema.gameVersions.sha256, payload.sha256),
+            eq(schema.gameVersions.status, "active"),
           ),
         )
         .limit(1);
