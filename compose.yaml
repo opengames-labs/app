@@ -1,0 +1,140 @@
+services:
+  postgres:
+    image: postgres:19-alpine
+    environment:
+      POSTGRES_USER: opengames
+      POSTGRES_PASSWORD: opengames
+      POSTGRES_DB: opengames
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U opengames -d opengames"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  valkey:
+    image: valkey/valkey:9-alpine
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - valkey_data:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  garage:
+    image: dxflrs/garage:v2.1.0
+    ports:
+      - "127.0.0.1:3900:3900"
+    configs:
+      - source: garage_toml
+        target: /etc/garage.toml
+    volumes:
+      - garage_meta:/var/lib/garage/meta
+      - garage_data:/var/lib/garage/data
+    healthcheck:
+      test: ["CMD", "/garage", "status"]
+      interval: 3s
+      timeout: 5s
+      retries: 15
+
+  garage-init:
+    image: node:26-slim
+    restart: "no"
+    depends_on:
+      garage:
+        condition: service_healthy
+    environment:
+      GARAGE_ADMIN_URL: http://garage:3903
+      GARAGE_ADMIN_TOKEN: opengames-local-admin-token
+      S3_BUCKET: opengames
+      S3_ACCESS_KEY_ID: GK000000000000000000000001
+      S3_SECRET_ACCESS_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+    entrypoint:
+      - node
+      - --input-type=module
+      - -e
+      - |
+        const base = process.env.GARAGE_ADMIN_URL;
+        const headers = {
+          authorization: "Bearer " + process.env.GARAGE_ADMIN_TOKEN,
+          "content-type": "application/json",
+        };
+        const api = async (method, path, body) => {
+          const res = await fetch(base + path, {
+            method,
+            headers,
+            body: body ? JSON.stringify(body) : undefined,
+          });
+          if (res.status === 404) return null;
+          if (!res.ok) throw new Error(method + " " + path + " failed (" + res.status + "): " + (await res.text()));
+          return res.json();
+        };
+
+        const status = await api("GET", "/v2/GetClusterStatus");
+        if (status.layoutVersion === 0) {
+          const nodeId = status.nodes[0].id;
+          await api("POST", "/v2/UpdateClusterLayout", {
+            roles: [{ id: nodeId, zone: "local", capacity: 1_073_741_824, tags: ["local"] }],
+          });
+          await api("POST", "/v2/ApplyClusterLayout", { version: 1 });
+        }
+
+        const keyId = process.env.S3_ACCESS_KEY_ID;
+        if (!(await api("GET", "/v2/GetKeyInfo?id=" + encodeURIComponent(keyId)))) {
+          await api("POST", "/v2/ImportKey", {
+            accessKeyId: keyId,
+            secretAccessKey: process.env.S3_SECRET_ACCESS_KEY,
+            name: "opengames-dev",
+          });
+        }
+
+        const bucketName = process.env.S3_BUCKET;
+        let bucket = await api("GET", "/v2/GetBucketInfo?globalAlias=" + encodeURIComponent(bucketName));
+        if (!bucket) {
+          bucket = await api("POST", "/v2/CreateBucket", { globalAlias: bucketName });
+        }
+
+        await api("POST", "/v2/AllowBucketKey", {
+          bucketId: bucket.id,
+          accessKeyId: keyId,
+          permissions: { read: true, write: true, owner: true },
+        });
+        console.log('Garage ready: bucket "' + bucketName + '" granted to ' + keyId);
+
+  mailpit:
+    image: axllent/mailpit:v1
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
+configs:
+  garage_toml:
+    content: |
+      metadata_dir = "/var/lib/garage/meta"
+      data_dir = "/var/lib/garage/data"
+      db_engine = "sqlite"
+      replication_factor = 1
+      rpc_bind_addr = "[::]:3901"
+      rpc_public_addr = "127.0.0.1:3901"
+      rpc_secret = "0000000000000000000000000000000000000000000000000000000000000001"
+
+      [s3_api]
+      s3_region = "garage"
+      api_bind_addr = "[::]:3900"
+      root_domain = ".s3.garage.localhost"
+
+      [admin]
+      api_bind_addr = "[::]:3903"
+      admin_token = "opengames-local-admin-token"
+
+volumes:
+  postgres_data:
+  valkey_data:
+  garage_meta:
+  garage_data:

@@ -12,7 +12,8 @@
       "!pnpm-lock.yaml",
       "!**/routeTree.gen.ts",
       "!**/schema.gen.ts",
-      "!**/generated"
+      "!**/generated",
+      "!**/drizzle"
     ]
   },
   "formatter": {

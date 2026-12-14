@@ -21,7 +21,7 @@ RUN pnpm run build
 
 RUN --mount=type=cache,id=opengames-pnpm-store,target=/pnpm/store \
     pnpm --filter @opengames-labs/app-server --prod deploy /prod/server && \
-    chmod -R a-w,a+rX /prod/server/package.json /prod/server/node_modules /workspace/apps/server/dist /workspace/apps/web/dist
+    chmod -R a-w,a+rX /prod/server/package.json /prod/server/node_modules /workspace/apps/server/dist /workspace/apps/server/drizzle /workspace/apps/web/dist
 
 FROM node:26-slim AS runtime
 
@@ -34,6 +34,7 @@ ENV NODE_ENV=production \
 COPY --from=build --chown=0:0 /prod/server/package.json /app/apps/server/package.json
 COPY --from=build --chown=0:0 /prod/server/node_modules /app/apps/server/node_modules
 COPY --from=build --chown=0:0 /workspace/apps/server/dist /app/apps/server/dist
+COPY --from=build --chown=0:0 /workspace/apps/server/drizzle /app/apps/server/drizzle
 COPY --from=build --chown=0:0 /workspace/apps/web/dist /app/apps/web/dist
 
 WORKDIR /app/apps/server

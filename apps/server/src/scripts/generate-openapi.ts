@@ -8,6 +8,7 @@ const OUTPUT_PATH = resolve(
 );
 
 async function main(): Promise<void> {
+  process.env.NODE_ENV = "test";
   const app = await createApp({
     config: {
       nodeEnv: "test",
