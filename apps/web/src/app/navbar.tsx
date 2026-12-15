@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { BackendStatusIndicator } from "@/features/health";
 import { LanguageToggle } from "@/shared/i18n";
 import { ModeToggle } from "@/shared/theme";
 
@@ -20,7 +19,6 @@ export function Navbar() {
         <div className="flex items-center gap-1">
           <LanguageToggle />
           <ModeToggle />
-          <BackendStatusIndicator />
         </div>
       </nav>
     </header>

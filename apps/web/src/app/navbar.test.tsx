@@ -29,25 +29,17 @@ describe("Navbar", () => {
       addEventListener: () => {},
       removeEventListener: () => {},
     }));
-    vi.spyOn(globalThis, "fetch").mockResolvedValue(
-      new Response(JSON.stringify({ status: "ok" }), {
-        status: 200,
-        headers: { "Content-Type": "application/json" },
-      }),
-    );
   });
 
   afterEach(() => {
     vi.unstubAllGlobals();
-    vi.restoreAllMocks();
   });
 
-  it("shows the language and theme toggles and the backend status", async () => {
+  it("shows the language and theme toggles", async () => {
     renderAt("/");
 
     expect(await screen.findByRole("button", { name: "Change language" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Toggle theme" })).toBeInTheDocument();
-    expect(screen.getByTestId("backend-status")).toBeInTheDocument();
   });
 
   it("opens the debug player from the home page", async () => {

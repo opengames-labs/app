@@ -100,52 +100,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/avatars": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Render a user's generated avatar
-         * @description Returns the same deterministic avatar the web app shows for a user, as an image. CORS-enabled so game iframes on another origin can load it.
-         */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description The user's email address. */
-                    email?: string;
-                    /** @description SHA-256 hex digest of the trimmed, lowercased email. Use this instead of `email` to keep the address out of URLs. */
-                    hash?: string;
-                    /** @description Width and height in pixels. */
-                    size?: number;
-                    format?: "jpeg" | "png" | "svg";
-                    variant?: "icon" | "squircle";
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Default Response */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/games/{gameId}/permissions": {
         parameters: {
             query?: never;

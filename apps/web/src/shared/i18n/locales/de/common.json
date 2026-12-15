@@ -3,11 +3,6 @@
     "name": "OpenGames",
     "tagline": "Selbst-hostbare Open-Source-Plattform für Browsergames"
   },
-  "health": {
-    "statusChecking": "Backend wird geprüft…",
-    "statusHealthy": "Backend erreichbar · {{latency}} ms",
-    "statusUnavailable": "Backend nicht erreichbar"
-  },
   "home": {
     "pluginsInstalled_one": "{{count}} Plugin installiert",
     "pluginsInstalled_other": "{{count}} Plugins installiert",
