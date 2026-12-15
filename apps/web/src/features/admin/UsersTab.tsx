@@ -1,27 +1,33 @@
-import { Lock, Search } from "lucide-react";
+import { KeyRound, Lock, Search } from "lucide-react";
 import { useDeferredValue, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type Account, displayNameFromEmail, isRole, ROLES } from "@/features/auth";
+import type { CatalogEntry } from "@/features/catalog";
 import { UserAvatar } from "@/shared/components/user-avatar";
 import { useFormatDate } from "@/shared/i18n";
 import { cn } from "@/shared/lib/utils";
 import { Badge } from "@/shared/ui/badge";
+import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/ui/table";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
 import { useSetAccountRole } from "./api";
+import { GamePermissionsDialog } from "./GamePermissionsDialog";
 import { cellClass, headCellClass, rowClass } from "./table-styles";
 
 export interface UsersTabProps {
   accounts: Account[];
   currentEmail: string;
+  /** Games that declare editable permissions, for the per-user permissions dialog. */
+  permissionGames: readonly CatalogEntry[];
 }
 
-export function UsersTab({ accounts, currentEmail }: UsersTabProps) {
+export function UsersTab({ accounts, currentEmail, permissionGames }: UsersTabProps) {
   const { t } = useTranslation();
   const formatDate = useFormatDate();
   const [query, setQuery] = useState("");
+  const [permissionsFor, setPermissionsFor] = useState<string | null>(null);
   const deferredQuery = useDeferredValue(query.trim().toLowerCase());
   const visible = deferredQuery
     ? accounts.filter((account) => account.email.includes(deferredQuery))
@@ -56,6 +62,9 @@ export function UsersTab({ accounts, currentEmail }: UsersTabProps) {
             <TableHead className={cn(headCellClass, "w-32 text-right")}>
               {t("admin.users.columnRole")}
             </TableHead>
+            <TableHead className={cn(headCellClass, "w-px")}>
+              <span className="sr-only">{t("admin.games.columnActions")}</span>
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -81,6 +90,22 @@ export function UsersTab({ accounts, currentEmail }: UsersTabProps) {
               <TableCell className={cn(cellClass, "text-right")}>
                 <RoleControl account={account} isSelf={account.email === currentEmail} />
               </TableCell>
+              <TableCell className={cn(cellClass, "pl-2 text-right")}>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  className="text-muted-foreground"
+                  aria-label={t("admin.users.permissionsFor", {
+                    name: displayNameFromEmail(account.email),
+                  })}
+                  title={t("admin.users.permissionsFor", {
+                    name: displayNameFromEmail(account.email),
+                  })}
+                  onClick={() => setPermissionsFor(account.email)}
+                >
+                  <KeyRound />
+                </Button>
+              </TableCell>
             </TableRow>
           ))}
         </TableBody>
@@ -97,6 +122,15 @@ export function UsersTab({ accounts, currentEmail }: UsersTabProps) {
       <p className="max-w-prose text-xs leading-relaxed text-muted-foreground">
         {t("admin.users.rolesNote")}
       </p>
+
+      <GamePermissionsDialog
+        email={permissionsFor ?? ""}
+        games={permissionGames}
+        open={permissionsFor !== null}
+        onOpenChange={(open) => {
+          if (!open) setPermissionsFor(null);
+        }}
+      />
     </div>
   );
 }

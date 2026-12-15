@@ -91,7 +91,8 @@
       "noMatch": "Niemand passt zu „{{query}}“.",
       "lockedByEnv": "Admin über ADMIN_EMAILS",
       "lockedSelf": "Deine eigene Rolle kannst du nicht ändern",
-      "rolesNote": "Admins können diese Seite öffnen und Nutzer sowie Spiele verwalten. Nutzer können Spielen beitreten. Wer sich registriert, startet als Nutzer."
+      "rolesNote": "Admins können diese Seite öffnen und Nutzer sowie Spiele verwalten. Nutzer können Spielen beitreten. Wer sich registriert, startet als Nutzer.",
+      "permissionsFor": "Spielberechtigungen von {{name}}"
     },
     "games": {
       "sourceLabel": "Katalog-Link",
@@ -158,6 +159,15 @@
       "uninstallTitle": "{{name}} deinstallieren?",
       "uninstallDescription": "Spieler können es dann nicht mehr starten. Du kannst es jederzeit wieder aus {{source}} installieren.",
       "cancel": "Abbrechen"
+    },
+    "permissions": {
+      "title": "Spielberechtigungen",
+      "description": "Lege fest, was {{name}} in jedem Spiel darf. Änderungen werden sofort gespeichert.",
+      "empty": "Noch kein Spiel deklariert Berechtigungen. Spiele führen sie als editablePermissions in ihrem Katalog auf.",
+      "loadError": "Die Berechtigungen dieses Spiels konnten nicht geladen werden.",
+      "saveError": "Speichern fehlgeschlagen. Versuch es noch einmal.",
+      "mockNote": "Mock: Berechtigungen liegen im Arbeitsspeicher des Servers und gehen bei einem Neustart verloren.",
+      "close": "Fertig"
     }
   },
   "theme": {

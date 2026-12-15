@@ -1,2 +1,2 @@
 export { ModeToggle } from "./mode-toggle";
-export { ThemeProvider, useTheme } from "./theme-provider";
+export { getAppliedTheme, type ResolvedTheme, ThemeProvider, useTheme } from "./theme-provider";

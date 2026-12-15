@@ -1,6 +1,7 @@
 import { Link, Navigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useAccess } from "@/features/auth";
+import { BUILT_IN_GAMES, toCatalogEntry } from "@/features/catalog";
 import { useGames } from "@/features/games";
 import { Button } from "@/shared/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
@@ -34,6 +35,10 @@ function AdminConsole({
   const { t } = useTranslation();
   const accounts = useAccounts();
   const games = useGames();
+  const permissionGames = [
+    ...BUILT_IN_GAMES,
+    ...(games.data?.installed.map(toCatalogEntry) ?? []),
+  ].filter((game) => (game.editablePermissions?.length ?? 0) > 0);
 
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:px-6 sm:py-14">
@@ -63,7 +68,13 @@ function AdminConsole({
         </div>
 
         <TabsContent value="users" className="pt-6">
-          {accounts.data && <UsersTab accounts={accounts.data} currentEmail={currentEmail} />}
+          {accounts.data && (
+            <UsersTab
+              accounts={accounts.data}
+              currentEmail={currentEmail}
+              permissionGames={permissionGames}
+            />
+          )}
         </TabsContent>
         <TabsContent value="games" className="pt-6">
           {games.data && <GamesTab games={games.data} />}

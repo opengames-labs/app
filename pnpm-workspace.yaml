@@ -8,7 +8,8 @@ allowBuilds:
 # TODO: Enabled for the catalog schema, which isn't in a published protocol release yet.
 # Re-comment this and bump @opengames-labs/protocol once the sdk ships it.
 overrides:
-  "@opengames-labs/protocol": "file:../sdk/packages/protocol"
+  # link: uses the sdk's dist in place, so rebuilding the protocol is enough (no reinstall).
+  "@opengames-labs/protocol": "link:../sdk/packages/protocol"
   "@opengames-labs/client-sdk": "file:../sdk/packages/client-sdk"
 
 # Allow installing freshly published first-party `@opengames-labs/*` packages immediately.

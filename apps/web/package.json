@@ -1,7 +1,7 @@
 {
   "name": "@opengames-labs/app-web",
   "private": true,
-  "version": "0.0.1",
+  "version": "0.0.6",
   "description": "OpenGames React platform shell SPA",
   "license": "AGPL-3.0",
   "type": "module",
