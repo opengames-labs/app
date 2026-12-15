@@ -1,4 +1,9 @@
-import type { CatalogVersion, GameSchema } from "@opengames-labs/protocol";
+import {
+  type CatalogVersion,
+  type EditablePermission,
+  editablePermissionSchema,
+  type GameSchema,
+} from "@opengames-labs/protocol";
 import { createLocalStore } from "@/shared/lib/local-store";
 import { isCompatible } from "./catalog-check";
 
@@ -19,6 +24,8 @@ export interface GameRelease {
   description?: string;
   coverImage?: string;
   homepage?: string;
+  /** In-game actions admins can grant per user, as declared in the catalog. */
+  editablePermissions?: EditablePermission[];
   /** Catalog URL the game was installed from. */
   source: string;
   /** Short form of `source` for display. */
@@ -69,6 +76,7 @@ export class InstallError extends Error {
 
 const REQUIRED_FIELDS = ["id", "gameId", "name", "version", "source", "sourceLabel", "installedAt"];
 const OPTIONAL_FIELDS = ["description", "coverImage", "homepage"];
+const editablePermissionsSchema = editablePermissionSchema.array().optional();
 
 function parseInstalledGames(value: unknown): readonly InstalledGame[] {
   if (!Array.isArray(value)) return [];
@@ -79,7 +87,9 @@ function parseInstalledGames(value: unknown): readonly InstalledGame[] {
       REQUIRED_FIELDS.every((key) => typeof (entry as Record<string, unknown>)[key] === "string") &&
       OPTIONAL_FIELDS.every((key) =>
         ["string", "undefined"].includes(typeof (entry as Record<string, unknown>)[key]),
-      ),
+      ) &&
+      editablePermissionsSchema.safeParse((entry as Record<string, unknown>).editablePermissions)
+        .success,
   );
 }
 
@@ -195,6 +205,7 @@ export async function requestInstall({
     ...(game.description && { description: game.description }),
     ...(game.coverImage && { coverImage: game.coverImage }),
     ...(game.homepage && { homepage: game.homepage }),
+    ...(game.editablePermissions?.length ? { editablePermissions: game.editablePermissions } : {}),
     source,
     sourceLabel,
     state: "queued",

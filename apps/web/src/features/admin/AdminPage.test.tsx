@@ -116,6 +116,46 @@ describe("AdminPage", () => {
     await waitFor(() => expect(getAccountRole("player@example.com")).toBe("admin"));
   });
 
+  it("grants a user a game's editable permission from the permissions dialog", async () => {
+    const requests: { method: string; url: string; body: unknown }[] = [];
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const request = input as Request;
+      const url = new URL(request.url);
+      const body = request.method === "PUT" ? await request.json() : undefined;
+      requests.push({ method: request.method, url: url.pathname, body });
+      if (url.pathname === "/api/v1/games/opengames-debug/permissions") {
+        const permissions = (body as { permissions?: string[] } | undefined)?.permissions ?? [];
+        return Response.json({
+          gameId: "opengames-debug",
+          email: "player@example.com",
+          permissions,
+        });
+      }
+      return Response.json({ status: "ok" });
+    });
+    registerAccount("player@example.com");
+    signIn("root@example.com");
+    renderAt("/admin");
+
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: "Game permissions for player" }));
+
+    const dialog = await screen.findByRole("dialog", { name: "Game permissions" });
+    expect(within(dialog).getByText("Debug game")).toBeInTheDocument();
+    const startMatch = await within(dialog).findByRole("checkbox", { name: /Start matches/ });
+    await waitFor(() => expect(startMatch).not.toHaveAttribute("aria-disabled", "true"));
+    expect(startMatch).not.toBeChecked();
+
+    await user.click(startMatch);
+
+    await waitFor(() => expect(startMatch).toBeChecked());
+    expect(requests).toContainEqual({
+      method: "PUT",
+      url: "/api/v1/games/opengames-debug/permissions",
+      body: { email: "player@example.com", permissions: ["startMatch"] },
+    });
+  });
+
   it("filters people by email", async () => {
     registerAccount("player@example.com");
     signIn("root@example.com");

@@ -182,7 +182,7 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  '@opengames-labs/protocol': file:../sdk/packages/protocol
+  '@opengames-labs/protocol': link:../sdk/packages/protocol
   '@opengames-labs/client-sdk': file:../sdk/packages/client-sdk
 
 pnpmfileChecksum: sha256-9yhbFGBVGbq6oFF4g5IZolWrH0i0u9Ov/Ha68K5wgZ4=
@@ -219,8 +219,8 @@ importers:
         specifier: ^2.5.0
         version: 2.5.0
       '@opengames-labs/protocol':
-        specifier: file:../../../sdk/packages/protocol
-        version: file:../sdk/packages/protocol
+        specifier: link:../../../sdk/packages/protocol
+        version: link:../../../sdk/packages/protocol
       '@resvg/resvg-wasm':
         specifier: ^2.6.2
         version: 2.6.2
@@ -283,8 +283,8 @@ importers:
         specifier: file:../../../sdk/packages/client-sdk
         version: file:../sdk/packages/client-sdk
       '@opengames-labs/protocol':
-        specifier: file:../../../sdk/packages/protocol
-        version: file:../sdk/packages/protocol
+        specifier: link:../../../sdk/packages/protocol
+        version: link:../../../sdk/packages/protocol
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.1(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
@@ -1331,10 +1331,6 @@ packages:
 
   '@opengames-labs/client-sdk@file:../sdk/packages/client-sdk':
     resolution: {directory: ../sdk/packages/client-sdk, type: directory}
-    engines: {node: '>=26'}
-
-  '@opengames-labs/protocol@file:../sdk/packages/protocol':
-    resolution: {directory: ../sdk/packages/protocol, type: directory}
     engines: {node: '>=26'}
 
   '@oxc-project/types@0.160.0':
@@ -4596,11 +4592,7 @@ snapshots:
 
   '@opengames-labs/client-sdk@file:../sdk/packages/client-sdk':
     dependencies:
-      '@opengames-labs/protocol': file:../sdk/packages/protocol
-
-  '@opengames-labs/protocol@file:../sdk/packages/protocol':
-    dependencies:
-      zod: 4.6.7
+      '@opengames-labs/protocol': link:../sdk/packages/protocol
 
   '@oxc-project/types@0.160.0': {}
 

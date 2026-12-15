@@ -91,7 +91,8 @@
       "noMatch": "No one matches “{{query}}”.",
       "lockedByEnv": "Admin through ADMIN_EMAILS",
       "lockedSelf": "You can't change your own role",
-      "rolesNote": "Admins can open this page and manage users and games. Users can join games. Everyone who signs up starts as a user."
+      "rolesNote": "Admins can open this page and manage users and games. Users can join games. Everyone who signs up starts as a user.",
+      "permissionsFor": "Game permissions for {{name}}"
     },
     "games": {
       "sourceLabel": "Catalog link",
@@ -158,6 +159,15 @@
       "uninstallTitle": "Uninstall {{name}}?",
       "uninstallDescription": "Players can no longer start it. You can install it again from {{source}}.",
       "cancel": "Cancel"
+    },
+    "permissions": {
+      "title": "Game permissions",
+      "description": "Choose what {{name}} can do in each game. Changes save right away.",
+      "empty": "No game declares permissions yet. Games list them as editablePermissions in their catalog.",
+      "loadError": "Couldn't load this game's permissions.",
+      "saveError": "Couldn't save. Try again.",
+      "mockNote": "Mock: permissions are kept in the server’s memory and reset when it restarts.",
+      "close": "Done"
     }
   },
   "theme": {
