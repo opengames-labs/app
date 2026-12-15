@@ -2,6 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createApp } from "../app/create-app.ts";
+import { loadConfig } from "../config/index.ts";
 
 const OUTPUT_PATH = resolve(
   fileURLToPath(new URL("../../generated/openapi.json", import.meta.url)),
@@ -10,8 +11,7 @@ const OUTPUT_PATH = resolve(
 async function main(): Promise<void> {
   const app = await createApp({
     config: {
-      nodeEnv: "test",
-      logLevel: "silent",
+      ...loadConfig({ NODE_ENV: "test" }),
       webDistDir: "/non-existent",
     },
   });

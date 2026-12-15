@@ -1,44 +1,136 @@
 import { randomUUID } from "node:crypto";
+import type { ReadinessCheckStatus } from "@opengames-labs/protocol";
 import Fastify, { type FastifyBaseLogger, type FastifyInstance } from "fastify";
 import { serializerCompiler, validatorCompiler } from "fastify-type-provider-zod";
 import { type AppConfig, loadConfig } from "../config/index.ts";
+import {
+  type AuthGuards,
+  authFeature,
+  createAuth,
+  createAuthGuards,
+} from "../features/auth/index.ts";
 import { frontendFeature } from "../features/frontend/index.ts";
 import { healthFeature } from "../features/health/index.ts";
-import { placeholderFeature } from "../features/placeholder/index.ts";
+import { runtimeApiFeature } from "../features/runtime-api/index.ts";
+import { createDatabase } from "../shared/db/client.ts";
+import { runMigrations } from "../shared/db/migrate.ts";
+import { createS3Storage } from "../shared/storage/index.ts";
 import { registerErrorHandlers } from "./error-handler.ts";
 import { createLogger } from "./logger.ts";
 import { registerOpenApi } from "./openapi.ts";
 
+declare module "fastify" {
+  interface FastifyInstance {
+    authGuards: AuthGuards;
+  }
+}
+
 export interface CreateAppOptions {
-  config?: Partial<AppConfig>;
+  config?: AppConfig;
 }
 
 export async function createApp(options: CreateAppOptions = {}): Promise<FastifyInstance> {
-  const config: AppConfig = {
-    ...loadConfig(),
-    ...options.config,
-  };
+  const config = options.config ?? loadConfig();
 
   const logger: FastifyBaseLogger = createLogger(config);
-  const app = Fastify({
-    loggerInstance: logger,
-    genReqId: () => `req_${randomUUID()}`,
-  });
+  const database = config.databaseUrl
+    ? createDatabase(config.databaseUrl, (error) => {
+        logger.error({ err: error }, "Unexpected PostgreSQL pool error on idle client");
+      })
+    : undefined;
+  const storage = config.s3 ? createS3Storage(config.s3) : undefined;
 
-  app.setValidatorCompiler(validatorCompiler);
-  app.setSerializerCompiler(serializerCompiler);
+  const closeResources = async (): Promise<void> => {
+    storage?.close();
+    await database?.close();
+  };
 
-  registerErrorHandlers(app);
-  await registerOpenApi(app);
+  try {
+    if (config.autoMigrate && database) {
+      logger.info("Running database migrations");
+      await runMigrations(database.pool);
+      logger.info("Database migrations completed");
+    }
 
-  await app.register(healthFeature);
-  await app.register(placeholderFeature);
+    const auth =
+      database && config.betterAuthSecret
+        ? createAuth({
+            db: database.db,
+            appOrigin: config.appOrigin,
+            secret: config.betterAuthSecret,
+          })
+        : undefined;
+    const authGuards = createAuthGuards(auth);
 
-  // Register static React SPA hosting last so its catch-all never shadows server routes.
-  await app.register(frontendFeature, {
-    webDistDir: config.webDistDir,
-    nodeEnv: config.nodeEnv,
-  });
+    const app = Fastify({
+      loggerInstance: logger,
+      genReqId: () => `req_${randomUUID()}`,
+    });
 
-  return app;
+    app.setValidatorCompiler(validatorCompiler);
+    app.setSerializerCompiler(serializerCompiler);
+    app.decorate("authGuards", authGuards);
+
+    app.addHook("onClose", closeResources);
+
+    registerErrorHandlers(app);
+    await registerOpenApi(app);
+
+    const hasReadinessChecks = Boolean(database || storage);
+    await app.register(
+      healthFeature,
+      hasReadinessChecks
+        ? {
+            checkReadiness: async () => {
+              const checks: Record<string, ReadinessCheckStatus> = {};
+              const tasks: Array<Promise<void>> = [];
+
+              if (database) {
+                tasks.push(
+                  database.checkHealth().then((ok) => {
+                    checks.postgres = ok ? "ok" : "unavailable";
+                  }),
+                );
+              }
+              if (storage) {
+                tasks.push(
+                  storage.checkHealth().then((ok) => {
+                    checks.s3 = ok ? "ok" : "unavailable";
+                  }),
+                );
+              }
+
+              await Promise.all(tasks);
+              const ready = Object.values(checks).every((status) => status === "ok");
+              return { ready, checks };
+            },
+          }
+        : {},
+    );
+
+    await app.register(authFeature, {
+      auth,
+      appOrigin: config.appOrigin,
+    });
+
+    await app.register(runtimeApiFeature, {
+      db: database?.db,
+      storage,
+      primaryToken: config.runtimeApiToken,
+      nextToken: config.runtimeApiTokenNext,
+      snapshotRetentionCount: config.snapshotRetentionCount,
+      snapshotMaxBytes: config.snapshotMaxBytes,
+    });
+
+    // Register static React SPA hosting last so its catch-all never shadows server routes.
+    await app.register(frontendFeature, {
+      webDistDir: config.webDistDir,
+      nodeEnv: config.nodeEnv,
+    });
+
+    return app;
+  } catch (error) {
+    await closeResources().catch(() => {});
+    throw error;
+  }
 }

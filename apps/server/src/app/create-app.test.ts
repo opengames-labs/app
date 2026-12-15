@@ -1,13 +1,15 @@
 import { apiErrorEnvelopeSchema, OpenGamesError } from "@opengames-labs/protocol";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
+import { loadConfig } from "../config/index.ts";
 import { createApp } from "./create-app.ts";
 
 describe("createApp error handling", () => {
   const apps: Array<Awaited<ReturnType<typeof createApp>>> = [];
 
   afterEach(async () => {
+    vi.unstubAllEnvs();
     while (apps.length > 0) {
       const instance = apps.pop();
       if (instance) {
@@ -19,12 +21,25 @@ describe("createApp error handling", () => {
   async function createTestApp() {
     const app = await createApp({
       config: {
+        ...loadConfig({ NODE_ENV: "test" }),
         webDistDir: "/non-existent-web-dist-for-test",
       },
     });
     apps.push(app);
     return app;
   }
+
+  it("ignores ambient process.env when an explicit config is provided", async () => {
+    vi.stubEnv("DATABASE_URL", "postgresql://opengames:opengames@127.0.0.1:1/opengames");
+    vi.stubEnv("AUTO_MIGRATE", "true");
+    vi.stubEnv("S3_ENDPOINT", "http://127.0.0.1:1");
+
+    const app = await createTestApp();
+    const response = await app.inject({ method: "GET", url: "/readyz" });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual({ status: "ok" });
+  });
 
   it("returns the canonical 404 error envelope for unknown routes", async () => {
     const app = await createTestApp();
