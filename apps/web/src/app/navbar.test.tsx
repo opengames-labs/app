@@ -68,13 +68,4 @@ describe("Navbar", () => {
       expect(screen.getByRole("link", { name: "Log in / Sign up" })).toBeInTheDocument();
     });
   });
-
-  it("shows the squircle avatar on the profile page", async () => {
-    signIn("player@example.com");
-    renderAt("/profile");
-
-    const avatar = await screen.findByTestId("user-avatar");
-    expect(avatar).toHaveAttribute("data-variant", "squircle");
-    expect(screen.getByRole("heading", { name: "player" })).toBeInTheDocument();
-  });
 });

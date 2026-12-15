@@ -1,4 +1,3 @@
-export { ChatSidebar } from "./ChatSidebar";
 export { ConsoleDialog, type ConsoleDialogProps } from "./ConsoleDialog";
 export { DebugPlayPage } from "./DebugPlayPage";
 export { GameFrame, type GameFrameProps } from "./GameFrame";

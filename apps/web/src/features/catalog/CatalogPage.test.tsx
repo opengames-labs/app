@@ -3,7 +3,6 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AppProviders, createQueryClient } from "@/app/providers";
-import { signIn, signOut } from "@/features/auth";
 import {
   configureMockGamesApi,
   INSTALLED_GAMES_STORAGE_KEY,
@@ -64,9 +63,7 @@ describe("CatalogPage", () => {
   });
 
   afterEach(() => {
-    signOut();
     resetMockGamesApi();
-    vi.unstubAllEnvs();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
@@ -107,24 +104,9 @@ describe("CatalogPage", () => {
     expect(within(link).getByText("Built-in")).toBeInTheDocument();
   });
 
-  it("points admins to the games tab of the admin page when none are installed", async () => {
-    vi.stubEnv("ADMIN_EMAILS", "root@example.com");
-    signIn("root@example.com");
+  it("says so when no games are installed", async () => {
     renderCatalog();
 
     expect(await screen.findByText("No games installed yet.")).toBeInTheDocument();
-    // Base UI's Button gives the rendered link a button role.
-    expect(screen.getByRole("button", { name: "Add games" })).toHaveAttribute(
-      "href",
-      "/admin?tab=games",
-    );
-  });
-
-  it("offers no way to add games to people who can't manage them", async () => {
-    signIn("player@example.com");
-    renderCatalog();
-
-    expect(await screen.findByText("No games installed yet.")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Add games" })).not.toBeInTheDocument();
   });
 });

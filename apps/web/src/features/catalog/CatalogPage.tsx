@@ -1,8 +1,7 @@
 import { Link } from "@tanstack/react-router";
-import { LayoutGrid, List, Plus } from "lucide-react";
+import { LayoutGrid, List } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { useAccess } from "@/features/auth";
 import { GameCover, useGames } from "@/features/games";
 import { useFormatDate } from "@/shared/i18n";
 import { cn } from "@/shared/lib/utils";
@@ -143,21 +142,10 @@ function GameList({ entries }: { entries: CatalogEntry[] }) {
 
 function EmptyCatalog() {
   const { t } = useTranslation();
-  const { can } = useAccess();
 
   return (
     <div className="mt-6 flex flex-col items-center gap-4 rounded-lg border border-dashed py-14 text-center">
       <p className="text-sm text-muted-foreground">{t("catalog.empty")}</p>
-      {can("games:manage") && (
-        <Button
-          variant="secondary"
-          nativeButton={false}
-          render={<Link to="/admin" search={{ tab: "games" }} />}
-        >
-          <Plus data-icon="inline-start" />
-          {t("home.addGames")}
-        </Button>
-      )}
     </div>
   );
 }

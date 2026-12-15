@@ -3,7 +3,6 @@ import { type RefObject, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/shared/ui/button";
 import { Slider } from "@/shared/ui/slider";
-import { ChatSidebar } from "./ChatSidebar";
 import { ConsoleDialog } from "./ConsoleDialog";
 import { playConsole } from "./play-console";
 
@@ -21,7 +20,7 @@ const VOLUME_STEP = 5;
 const DEFAULT_VOLUME = 20;
 
 /**
- * Layout mock for the play screen: game stage, player controls and chat.
+ * Layout mock for the play screen: game stage and player controls.
  * Nothing here talks to a backend or a game yet.
  */
 export function DebugPlayPage() {
@@ -58,7 +57,7 @@ export function DebugPlayPage() {
   }
 
   return (
-    <main className="flex h-[calc(100svh-3.5rem)] min-h-0 flex-col lg:flex-row">
+    <main className="flex h-[calc(100svh-3.5rem)] min-h-0 flex-col">
       <div ref={playerRef} className="flex min-h-0 min-w-0 flex-1 flex-col bg-black">
         {/* The game iframe (GameFrame) goes here. */}
         <div
@@ -108,8 +107,6 @@ export function DebugPlayPage() {
           </Button>
         </div>
       </div>
-
-      <ChatSidebar className="h-80 border-t lg:h-auto lg:w-80 lg:border-t-0 lg:border-l" />
     </main>
   );
 }

@@ -34,13 +34,12 @@ describe("DebugPlayPage", () => {
     vi.unstubAllGlobals();
   });
 
-  it("shows the stage, player controls and chat", () => {
+  it("shows the stage and player controls", () => {
     renderPage();
 
     expect(screen.getByTestId("game-stage")).toBeInTheDocument();
     expect(screen.getByLabelText("Volume")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Fullscreen" })).toBeInTheDocument();
-    expect(screen.getByRole("complementary", { name: "Chat" })).toBeInTheDocument();
   });
 
   it("mutes and unmutes", async () => {
@@ -76,17 +75,5 @@ describe("DebugPlayPage", () => {
 
     await user.click(within(dialog).getByRole("button", { name: "Clear" }));
     expect(within(dialog).getByText("No log output yet.")).toBeInTheDocument();
-  });
-
-  it("adds a sent message to the chat", async () => {
-    const user = userEvent.setup();
-    renderPage();
-    const chat = screen.getByRole("complementary", { name: "Chat" });
-
-    await user.type(within(chat).getByRole("textbox"), "  hello there  ");
-    await user.click(within(chat).getByRole("button", { name: "Send" }));
-
-    expect(within(chat).getByText("hello there")).toBeInTheDocument();
-    expect(within(chat).getByRole("textbox")).toHaveValue("");
   });
 });

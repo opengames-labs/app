@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Plus } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useAccess } from "@/features/auth";
 import { useGames } from "@/features/games";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
@@ -10,7 +9,6 @@ import { WavyGrid } from "./WavyGrid";
 export function HomePage() {
   const { t } = useTranslation();
   const installedCount = useGames().data?.installed.length ?? 0;
-  const { can } = useAccess();
 
   return (
     <main className="relative isolate flex flex-1 flex-col items-center justify-center overflow-hidden px-6 pb-14 text-center">
@@ -34,18 +32,6 @@ export function HomePage() {
           {t("home.openCatalog")}
           <ArrowRight data-icon="inline-end" />
         </Button>
-        {can("games:manage") && (
-          <Button
-            size="lg"
-            variant="secondary"
-            className="h-10 px-4"
-            nativeButton={false}
-            render={<Link to="/admin" search={{ tab: "games" }} />}
-          >
-            <Plus data-icon="inline-start" />
-            {t("home.addGames")}
-          </Button>
-        )}
       </div>
     </main>
   );
