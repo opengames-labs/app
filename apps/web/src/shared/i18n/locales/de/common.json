@@ -21,19 +21,6 @@
     "installedOn": "Installiert am {{date}}",
     "builtIn": "Integriert"
   },
-  "auth": {
-    "action": "Anmelden / Registrieren",
-    "title": "Anmelden oder registrieren",
-    "description": "Gib deine E-Mail-Adresse ein, um fortzufahren.",
-    "emailLabel": "E-Mail",
-    "emailPlaceholder": "du@beispiel.de",
-    "submit": "Weiter",
-    "previewNote": "Nur Vorschau: Es gibt noch keine Passwörter und auf dem Server wird nichts gespeichert."
-  },
-  "userMenu": {
-    "open": "Menü öffnen",
-    "logout": "Abmelden"
-  },
   "theme": {
     "toggle": "Design wechseln",
     "light": "Hell",
@@ -41,7 +28,6 @@
     "system": "System"
   },
   "language": {
-    "label": "Sprache",
     "toggle": "Sprache ändern",
     "en": "English",
     "de": "Deutsch"

@@ -2,7 +2,6 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
-import { DropdownMenuItem } from "@/shared/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
 import { healthQueryOptions } from "./api";
 
@@ -71,19 +70,5 @@ export function BackendStatusIndicator() {
         {label}
       </TooltipContent>
     </Tooltip>
-  );
-}
-
-/** Status row for dropdown menus. Selecting it re-checks without closing the menu. */
-export function BackendStatusMenuItem() {
-  const { state, label, recheck } = useBackendStatus();
-
-  return (
-    <DropdownMenuItem closeOnClick={false} onClick={recheck} className="gap-2.5">
-      <span className="flex size-4 items-center justify-center">
-        <BackendStatusDot state={state} className="size-2 ring-[3px]" />
-      </span>
-      {label}
-    </DropdownMenuItem>
   );
 }

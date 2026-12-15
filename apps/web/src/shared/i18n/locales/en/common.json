@@ -21,19 +21,6 @@
     "installedOn": "Installed {{date}}",
     "builtIn": "Built-in"
   },
-  "auth": {
-    "action": "Log in / Sign up",
-    "title": "Log in or sign up",
-    "description": "Enter your email to continue.",
-    "emailLabel": "Email",
-    "emailPlaceholder": "you@example.com",
-    "submit": "Continue",
-    "previewNote": "Preview only: there are no passwords yet and nothing is stored on the server."
-  },
-  "userMenu": {
-    "open": "Open menu",
-    "logout": "Log out"
-  },
   "theme": {
     "toggle": "Toggle theme",
     "light": "Light",
@@ -41,7 +28,6 @@
     "system": "System"
   },
   "language": {
-    "label": "Language",
     "toggle": "Change language",
     "en": "English",
     "de": "Deutsch"

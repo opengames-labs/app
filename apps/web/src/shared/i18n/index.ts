@@ -7,6 +7,5 @@ export {
   type SupportedLocale,
   setLocale,
 } from "./i18n";
-export { LanguageMenuSub } from "./language-menu-sub";
 export { LanguageToggle } from "./language-toggle";
 export { useFormatDate } from "./use-format-date";
