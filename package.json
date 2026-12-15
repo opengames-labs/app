@@ -22,6 +22,8 @@
     "dev": "pnpm --parallel -r dev",
     "build": "pnpm --filter @opengames-labs/app-web build && pnpm --filter @opengames-labs/app-server build",
     "openapi:generate": "pnpm --filter @opengames-labs/app-server openapi:generate && pnpm --filter @opengames-labs/app-web openapi:types",
+    "db:generate": "pnpm --filter @opengames-labs/app-server db:generate",
+    "db:migrate": "pnpm --filter @opengames-labs/app-server db:migrate",
     "typecheck": "pnpm -r typecheck",
     "lint": "biome lint .",
     "format": "biome format --write .",
@@ -29,6 +31,7 @@
     "check": "biome check .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "version:bump": "sh -c 'pnpm -r exec -- npm version --no-git-tag-version \"${1:?Usage: pnpm version:bump <patch|minor|major|X.Y.Z>}\" && pnpm run openapi:generate' --",
     "clean": "pnpm -r clean"
   },
   "devDependencies": {

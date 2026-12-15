@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { apiErrorEnvelopeSchema } from "@opengames-labs/protocol";
 import { afterEach, describe, expect, it } from "vitest";
 import { createApp } from "../../app/create-app.ts";
+import { loadConfig } from "../../config/index.ts";
 
 describe("frontend static hosting and SPA fallback", () => {
   const apps: Array<Awaited<ReturnType<typeof createApp>>> = [];
@@ -39,6 +40,7 @@ describe("frontend static hosting and SPA fallback", () => {
 
     const app = await createApp({
       config: {
+        ...loadConfig({ NODE_ENV: "test" }),
         webDistDir: distDir,
       },
     });
@@ -103,6 +105,7 @@ describe("frontend static hosting and SPA fallback", () => {
     await expect(
       createApp({
         config: {
+          ...loadConfig({ NODE_ENV: "test" }),
           nodeEnv: "production",
           logLevel: "silent",
           webDistDir: "/non-existent-web-dist-for-prod-test",

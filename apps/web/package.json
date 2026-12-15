@@ -1,7 +1,7 @@
 {
   "name": "@opengames-labs/app-web",
   "private": true,
-  "version": "0.0.6",
+  "version": "0.1.0",
   "description": "OpenGames React platform shell SPA",
   "license": "AGPL-3.0",
   "type": "module",
@@ -17,8 +17,8 @@
   "dependencies": {
     "@base-ui/react": "^1.9.0",
     "@fontsource-variable/geist": "^5.3.1",
-    "@opengames-labs/client-sdk": "^0.0.4",
-    "@opengames-labs/protocol": "^0.0.4",
+    "@opengames-labs/client-sdk": "^0.0.5",
+    "@opengames-labs/protocol": "^0.0.5",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/react-query": "^5.108.6",
     "@tanstack/react-router": "^1.171.0",

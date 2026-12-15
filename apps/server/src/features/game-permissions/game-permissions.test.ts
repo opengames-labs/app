@@ -1,6 +1,7 @@
 import { apiErrorEnvelopeSchema } from "@opengames-labs/protocol";
 import { afterEach, describe, expect, it } from "vitest";
 import { createApp } from "../../app/create-app.ts";
+import { loadConfig } from "../../config/index.ts";
 
 const URL = "/api/v1/games/example-game/permissions";
 
@@ -14,7 +15,9 @@ describe("game permissions (mock)", () => {
   });
 
   async function createTestApp() {
-    const app = await createApp({ config: { webDistDir: "/non-existent" } });
+    const app = await createApp({
+      config: { ...loadConfig({ NODE_ENV: "test" }), webDistDir: "/non-existent" },
+    });
     apps.push(app);
     return app;
   }

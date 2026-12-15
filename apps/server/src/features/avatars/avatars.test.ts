@@ -2,6 +2,7 @@ import { apiErrorEnvelopeSchema } from "@opengames-labs/protocol";
 import jpeg from "jpeg-js";
 import { afterEach, describe, expect, it } from "vitest";
 import { createApp } from "../../app/create-app.ts";
+import { loadConfig } from "../../config/index.ts";
 import { blobAvatar, normalizeEmail, seedHash } from "./blob-avatar.ts";
 
 const EMAIL = "Player@Example.com";
@@ -16,7 +17,9 @@ describe("GET /api/v1/avatars", () => {
   });
 
   async function get(query: Record<string, string>) {
-    const app = await createApp({ config: { webDistDir: "/non-existent" } });
+    const app = await createApp({
+      config: { ...loadConfig({ NODE_ENV: "test" }), webDistDir: "/non-existent" },
+    });
     apps.push(app);
     return app.inject({ method: "GET", url: "/api/v1/avatars", query });
   }

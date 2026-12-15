@@ -9,15 +9,19 @@ Licensed under **AGPL-3.0**.
 ```text
 app/
   .env.example              # Local development environment defaults (copy to .env)
+  compose.yaml              # Local backing services (Postgres, Valkey, Garage S3, Mailpit)
   apps/
-    server/                 # @opengames-labs/app-server — Fastify modular monolith (strict ESM)
+    server/                 # @opengames-labs/app-server: Fastify modular monolith (strict ESM)
+      drizzle/              # Generated Drizzle SQL migrations (shipped in Containerfile)
       src/
         app/                # Composition root, Pino logger, canonical error handler
         config/             # Zod-validated env config injected via DI (loadConfig)
+        shared/             # Cross-feature infrastructure (db/, storage/)
         features/           # One vertical slice per domain module (co-located *.test.ts)
+          auth/             # Better Auth (admin plugin, host-only cookies) & RBAC guards
           health/           # GET /healthz & GET /readyz probes
+          runtime-api/      # Authenticated internal /internal/runtime/v1/* endpoints
           frontend/         # Static serving + SPA fallback for built apps/web/dist
-          placeholder/      # Example vertical slice showing the feature plugin pattern
     web/                    # @opengames-labs/app-web — React SPA (Vite, Tailwind v4, shadcn/ui)
       src/
         app/                # App shell, providers (TanStack Query, i18next), TanStack Router
@@ -38,12 +42,14 @@ app/
 ## Local Development
 
 ```sh
-cp .env.example .env        # Optional: customize local server env vars (loaded natively via --env-file-if-exists)
+cp .env.example .env        # Local dev defaults matching compose.yaml (loaded via --env-file-if-exists)
+docker compose up -d        # Start local Postgres (:5432), Valkey (:6379), Garage S3 (:3900), and Mailpit (:1025 / :8025)
 pnpm install --frozen-lockfile
+pnpm db:migrate             # Apply Drizzle SQL migrations
 pnpm dev                    # Run Fastify (tsx watch, :6490) and Vite dev server (:5173) in parallel
 ```
 
-Backing services (PostgreSQL, Valkey, Garage) are managed in `opengames-labs/deployments`.
+Production backing services are managed in `opengames-labs/deployments`.
 
 ## Prerequisites
 
@@ -59,11 +65,14 @@ pnpm install --frozen-lockfile
 pnpm dev              # Run Fastify (tsx watch, :6490) and Vite dev server (:5173) in parallel
 pnpm build            # Build React SPA (apps/web/dist) and Fastify server (apps/server/dist)
 pnpm openapi:generate # Export OpenAPI JSON from Fastify + generate typed web API schema
+pnpm db:generate      # Generate Drizzle SQL migrations from apps/server/src/shared/db/schema
+pnpm db:migrate       # Apply pending Drizzle SQL migrations to DATABASE_URL
 pnpm typecheck        # Strict TypeScript checks across all workspace apps
 pnpm lint             # Biome lint
 pnpm format:check     # Biome format verification
 pnpm check            # Combined Biome lint + format + import sorting
 pnpm test             # Run server (Node) and web (jsdom) Vitest suites
+pnpm version:bump patch # Bump both server and web package versions (patch | minor | major | X.Y.Z)
 ```
 
 ## Container

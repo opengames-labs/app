@@ -1,6 +1,6 @@
 {
   "name": "@opengames-labs/app-server",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "private": true,
   "description": "OpenGames App Fastify modular monolith server",
   "license": "AGPL-3.0",
@@ -9,28 +9,37 @@
     "node": ">=26"
   },
   "scripts": {
-    "dev": "tsx watch --env-file-if-exists=../../.env src/index.ts",
+    "dev": "cross-env NODE_ENV=development tsx watch --env-file-if-exists=../../.env src/index.ts",
     "start": "node dist/index.js",
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "openapi:generate": "tsx src/scripts/generate-openapi.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "cross-env NODE_ENV=development tsx --env-file-if-exists=../../.env src/shared/db/migrate.ts",
     "test": "vitest run",
     "clean": "node -e \"import('node:fs').then(({rmSync})=>{rmSync('dist',{recursive:true,force:true});})\""
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1188.0",
     "@fastify/static": "^11.0.0",
     "@fastify/swagger": "^9.9.6",
     "@noble/hashes": "^2.5.0",
-    "@opengames-labs/protocol": "^0.0.4",
+    "@opengames-labs/protocol": "^0.0.5",
     "@resvg/resvg-wasm": "^2.6.2",
+    "better-auth": "^1.7.30",
+    "drizzle-orm": "^0.45.4",
     "fastify": "^5.12.8",
     "fastify-type-provider-zod": "^7.0.0",
     "jpeg-js": "^0.4.4",
+    "pg": "^8.23.1",
     "pino": "^10.4.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
+    "@types/pg": "^8.23.1",
+    "cross-env": "^10.1.0",
+    "drizzle-kit": "^0.31.11",
     "pino-pretty": "^13.2.0",
     "tsx": "^4.23.15",
     "vitest": "^5.1.2"
