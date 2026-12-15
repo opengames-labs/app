@@ -11,15 +11,7 @@
   "home": {
     "pluginsInstalled_one": "{{count}} Plugin installiert",
     "pluginsInstalled_other": "{{count}} Plugins installiert",
-    "openCatalog": "Spielekatalog öffnen"
-  },
-  "catalog": {
-    "title": "Spielekatalog",
-    "showList": "Als Liste anzeigen",
-    "showCards": "Als Karten anzeigen",
-    "empty": "Noch keine Spiele installiert.",
-    "installedOn": "Installiert am {{date}}",
-    "builtIn": "Integriert"
+    "openDebugGame": "Debug-Spiel öffnen"
   },
   "theme": {
     "toggle": "Design wechseln",
@@ -50,7 +42,6 @@
   "notFound": {
     "title": "Seite nicht gefunden",
     "description": "Unter dieser Adresse gibt es nichts. Der Link ist vielleicht veraltet oder die Seite wurde verschoben.",
-    "home": "Zur Startseite",
-    "catalog": "Spielekatalog öffnen"
+    "home": "Zur Startseite"
   }
 }

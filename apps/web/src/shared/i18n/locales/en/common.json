@@ -11,15 +11,7 @@
   "home": {
     "pluginsInstalled_one": "{{count}} plugin installed",
     "pluginsInstalled_other": "{{count}} plugins installed",
-    "openCatalog": "Open game catalogue"
-  },
-  "catalog": {
-    "title": "Game catalogue",
-    "showList": "Show as list",
-    "showCards": "Show as cards",
-    "empty": "No games installed yet.",
-    "installedOn": "Installed {{date}}",
-    "builtIn": "Built-in"
+    "openDebugGame": "Open debug game"
   },
   "theme": {
     "toggle": "Toggle theme",
@@ -50,7 +42,6 @@
   "notFound": {
     "title": "Page not found",
     "description": "There's nothing at this address. The link may be outdated, or the page has moved.",
-    "home": "Back to start",
-    "catalog": "Open game catalogue"
+    "home": "Back to start"
   }
 }

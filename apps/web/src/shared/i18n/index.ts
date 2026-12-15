@@ -8,4 +8,3 @@ export {
   setLocale,
 } from "./i18n";
 export { LanguageToggle } from "./language-toggle";
-export { useFormatDate } from "./use-format-date";

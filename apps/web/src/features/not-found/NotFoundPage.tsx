@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, Gamepad2 } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/shared/ui/button";
@@ -67,16 +67,6 @@ export function NotFoundPage() {
         <Button size="lg" className="h-10 px-4" nativeButton={false} render={<Link to="/" />}>
           <ArrowLeft data-icon="inline-start" />
           {t("notFound.home")}
-        </Button>
-        <Button
-          size="lg"
-          variant="outline"
-          className="h-10 px-4"
-          nativeButton={false}
-          render={<Link to="/catalog" />}
-        >
-          <Gamepad2 data-icon="inline-start" />
-          {t("notFound.catalog")}
         </Button>
       </div>
     </main>

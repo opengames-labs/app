@@ -1,5 +1,6 @@
 import { createMemoryHistory, createRouter, RouterProvider } from "@tanstack/react-router";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { routeTree } from "@/routeTree.gen";
 import { AppProviders, createQueryClient } from "./providers";
@@ -47,5 +48,15 @@ describe("Navbar", () => {
     expect(await screen.findByRole("button", { name: "Change language" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Toggle theme" })).toBeInTheDocument();
     expect(screen.getByTestId("backend-status")).toBeInTheDocument();
+  });
+
+  it("opens the debug player from the home page", async () => {
+    renderAt("/");
+
+    // Base UI's Button gives the rendered link a button role.
+    const button = await screen.findByRole("button", { name: "Open debug game" });
+    expect(button).toHaveAttribute("href", "/play/debug");
+    await userEvent.click(button);
+    expect(await screen.findByTestId("game-stage")).toBeInTheDocument();
   });
 });

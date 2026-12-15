@@ -27,9 +27,9 @@ export function HomePage() {
           size="lg"
           className="h-10 px-4"
           nativeButton={false}
-          render={<Link to="/catalog" />}
+          render={<Link to="/play/debug" />}
         >
-          {t("home.openCatalog")}
+          {t("home.openDebugGame")}
           <ArrowRight data-icon="inline-end" />
         </Button>
       </div>

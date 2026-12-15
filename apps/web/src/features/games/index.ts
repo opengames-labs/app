@@ -19,8 +19,6 @@ export {
   linkLabel,
   normalizeCatalogUrl,
 } from "./catalog-check";
-export { GameCover, type GameCoverProps } from "./GameCover";
-export { gameCover, gameCoverDataUri } from "./game-cover";
 export {
   configureMockGamesApi,
   type GameRelease,
