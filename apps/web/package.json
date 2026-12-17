@@ -23,7 +23,7 @@
     "@tanstack/react-router": "^1.171.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
-    "i18next": "^27.2.11",
+    "i18next": "^27.2.12",
     "lucide-react": "^1.88.0",
     "openapi-fetch": "^0.17.0",
     "react": "^19.3.1",
