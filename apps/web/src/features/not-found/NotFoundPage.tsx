@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
-import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/shared/ui/button";
 
@@ -29,7 +28,10 @@ export function NotFoundPage() {
 
   return (
     <main className="relative isolate flex flex-1 flex-col items-center justify-center overflow-hidden px-6 pb-14 text-center">
-      <GridFloor />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[45%] w-full bg-foreground [mask-composite:intersect] [mask-image:url(/grid-floor.svg),linear-gradient(to_top,black_10%,transparent)] [mask-position:bottom] [mask-repeat:no-repeat] [mask-size:auto_100%,100%_100%]"
+      />
 
       <div aria-hidden className="relative w-full max-w-[22rem] sm:max-w-md">
         <div
@@ -70,114 +72,5 @@ export function NotFoundPage() {
         </Button>
       </div>
     </main>
-  );
-}
-
-/** Seconds for the floor to advance by one tile. */
-const TILE_SECONDS = 2.4;
-/** Tile edge in world units; also sets how large the nearest tiles appear. */
-const TILE = 0.6;
-const LINE_ALPHA = 0.1;
-
-/**
- * Receding perspective grid along the bottom of the page.
- *
- * Drawn on a canvas rather than as a CSS 3D-transformed layer: browsers
- * rasterize huge tilted layers lazily and flash a blurred placeholder while
- * the animation loops.
- */
-function GridFloor() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx) {
-      return;
-    }
-
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let width = 0;
-    let height = 0;
-    let frame = 0;
-
-    const draw = (time: number) => {
-      const dpr = window.devicePixelRatio || 1;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, width, height);
-      if (width === 0 || height === 0) {
-        return;
-      }
-
-      ctx.strokeStyle = getComputedStyle(canvas).color;
-      ctx.globalAlpha = LINE_ALPHA;
-      ctx.lineWidth = 1;
-
-      // Camera looks at a floor: the near edge (z = 1) sits on the bottom
-      // of the canvas and the horizon (z → ∞) on the top.
-      const cx = width / 2;
-      const project = (x: number, z: number) => [cx + (x * height) / z, height / z] as const;
-      // Past this depth lines are closer together than ~4px.
-      const zFar = Math.max(2, Math.sqrt((height * TILE) / 4));
-      const phase = reduceMotion.matches ? 0 : ((time / 1000) % TILE_SECONDS) / TILE_SECONDS;
-
-      ctx.beginPath();
-      for (let k = 0; ; k++) {
-        const z = 1 + (k - phase) * TILE;
-        if (z > zFar) break;
-        if (z <= 0) continue;
-        const y = Math.round(height / z) + 0.5;
-        ctx.moveTo(0, y);
-        ctx.lineTo(width, y);
-      }
-
-      const columns = Math.ceil(width / (2 * TILE * height)) + 1;
-      for (let i = -columns; i <= columns; i++) {
-        const x = (i + 0.5) * TILE;
-        const [nearX, nearY] = project(x, 0.5);
-        const [farX, farY] = project(x, zFar);
-        ctx.moveTo(nearX, nearY);
-        ctx.lineTo(farX, farY);
-      }
-      ctx.stroke();
-    };
-
-    const loop = (time: number) => {
-      draw(time);
-      frame = reduceMotion.matches ? 0 : requestAnimationFrame(loop);
-    };
-
-    const start = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(loop);
-    };
-
-    const resize = () => {
-      const dpr = window.devicePixelRatio || 1;
-      width = canvas.clientWidth;
-      height = canvas.clientHeight;
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      draw(performance.now());
-    };
-
-    const observer = new ResizeObserver(resize);
-    observer.observe(canvas);
-    reduceMotion.addEventListener("change", start);
-    start();
-
-    return () => {
-      cancelAnimationFrame(frame);
-      observer.disconnect();
-      reduceMotion.removeEventListener("change", start);
-    };
-  }, []);
-
-  return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden
-      className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[45%] w-full text-foreground [mask-image:linear-gradient(to_top,black_10%,transparent)]"
-    />
   );
 }
