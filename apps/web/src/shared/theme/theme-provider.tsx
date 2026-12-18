@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 
 const VALID_THEMES = ["dark", "light", "system"] as const;
 type Theme = (typeof VALID_THEMES)[number];
+export type ResolvedTheme = Exclude<Theme, "system">;
 
 const DEFAULT_THEME_STORAGE_KEY = "opengames-theme";
 
@@ -22,6 +23,16 @@ function readStoredTheme(storageKey: string, fallback: Theme): Theme {
     // Ignore storage failures in restricted browsing contexts.
     return fallback;
   }
+}
+
+function resolveTheme(theme: Theme): ResolvedTheme {
+  if (theme !== "system") return theme;
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
+/** The theme ThemeProvider has applied to the page, with "system" already resolved. */
+export function getAppliedTheme(): ResolvedTheme {
+  return document.documentElement.classList.contains("dark") ? "dark" : "light";
 }
 
 type ThemeProviderProps = {
@@ -52,12 +63,7 @@ export function ThemeProvider({
 
   useEffect(() => {
     const root = window.document.documentElement;
-    const resolvedTheme =
-      theme === "system"
-        ? window.matchMedia("(prefers-color-scheme: dark)").matches
-          ? "dark"
-          : "light"
-        : theme;
+    const resolvedTheme = resolveTheme(theme);
 
     root.classList.remove("light", "dark");
     root.classList.add(resolvedTheme);
