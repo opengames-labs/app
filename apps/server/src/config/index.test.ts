@@ -24,6 +24,10 @@ describe("loadConfig", () => {
     expect(config.autoMigrate).toBe(false);
     expect(config.snapshotRetentionCount).toBe(10);
     expect(config.snapshotMaxBytes).toBe(1_048_576);
+    expect(config.catalogFetchTimeoutMs).toBe(15_000);
+    expect(config.catalogMaxBytes).toBe(2_097_152);
+    expect(config.catalogMaxRedirects).toBe(3);
+    expect(config.catalogAllowedHosts).toBeUndefined();
     expect(config.s3).toEqual({
       endpoint: undefined,
       region: "us-east-1",
@@ -57,6 +61,10 @@ describe("loadConfig", () => {
       RUNTIME_API_TOKEN_NEXT: nextToken,
       SNAPSHOT_RETENTION_COUNT: "15",
       SNAPSHOT_MAX_BYTES: "524288",
+      CATALOG_FETCH_TIMEOUT_MS: "10000",
+      CATALOG_MAX_BYTES: "1048576",
+      CATALOG_MAX_REDIRECTS: "2",
+      CATALOG_ALLOWED_HOSTS: "Raw.GitHubUserContent.com, catalog.example.com.",
       S3_ENDPOINT: "http://localhost:3900",
       S3_REGION: "garage",
       S3_BUCKET: "opengames",
@@ -72,6 +80,13 @@ describe("loadConfig", () => {
     expect(config.runtimeApiTokenNext).toBe(nextToken);
     expect(config.snapshotRetentionCount).toBe(15);
     expect(config.snapshotMaxBytes).toBe(524288);
+    expect(config.catalogFetchTimeoutMs).toBe(10000);
+    expect(config.catalogMaxBytes).toBe(1048576);
+    expect(config.catalogMaxRedirects).toBe(2);
+    expect(config.catalogAllowedHosts).toEqual([
+      "raw.githubusercontent.com",
+      "catalog.example.com",
+    ]);
     expect(config.s3).toEqual({
       endpoint: "http://localhost:3900",
       region: "garage",
@@ -187,6 +202,38 @@ describe("loadConfig", () => {
     const configError = caught as ConfigError;
     expect(configError.issues[0]?.envVar).toBe("APP_ORIGIN");
     expect(configError.message).toContain("APP_ORIGIN:");
+  });
+
+  it("rejects invalid CATALOG_ALLOWED_HOSTS values while normalizing IPv6 literals and IDNs", () => {
+    for (const invalid of [
+      ",",
+      " , , ",
+      "catalog.example.com:8443",
+      "catalog.example.com..",
+      "[catalog.example.com",
+      "catalog.example.com]",
+      "[catalog.example.com]",
+      "*.example.com",
+    ]) {
+      let caught: unknown;
+      try {
+        loadConfig({ ...REQUIRED_DEV_ENV, CATALOG_ALLOWED_HOSTS: invalid });
+      } catch (error) {
+        caught = error;
+      }
+
+      expect(caught).toBeInstanceOf(ConfigError);
+      expect((caught as ConfigError).issues[0]?.envVar).toBe("CATALOG_ALLOWED_HOSTS");
+    }
+
+    const normalizedConfig = loadConfig({
+      ...REQUIRED_DEV_ENV,
+      CATALOG_ALLOWED_HOSTS: "[2606:2800:0220:0001:0248:1893:25c8:1946], bücher.example",
+    });
+    expect(normalizedConfig.catalogAllowedHosts).toEqual([
+      "2606:2800:220:1:248:1893:25c8:1946",
+      "xn--bcher-kva.example",
+    ]);
   });
 
   it("collects all invalid environment variables in a single ConfigError", () => {

@@ -10,7 +10,7 @@ import {
   type SingleplayerSaveResponse,
 } from "@opengames-labs/protocol";
 import { and, asc, desc, eq, lte, sql } from "drizzle-orm";
-import type { Database } from "../../shared/db/client.ts";
+import { type Database, isUniqueViolation } from "../../shared/db/client.ts";
 import * as schema from "../../shared/db/schema/index.ts";
 import type { ObjectStorage, StoredObjectStream } from "../../shared/storage/index.ts";
 
@@ -35,18 +35,6 @@ function assertStateByteLimit(state: Record<string, unknown>, maxBytes: number):
 function hasManifestCapability(manifestJson: Record<string, unknown>, capability: string): boolean {
   const capabilities = manifestJson.capabilities;
   return Array.isArray(capabilities) && capabilities.includes(capability);
-}
-
-function isUniqueViolation(error: unknown): boolean {
-  if (!error || typeof error !== "object") {
-    return false;
-  }
-  const pgCode = "code" in error ? error.code : undefined;
-  if (pgCode === "23505") {
-    return true;
-  }
-  const cause = "cause" in error ? error.cause : undefined;
-  return Boolean(cause && typeof cause === "object" && "code" in cause && cause.code === "23505");
 }
 
 export function createRuntimeApiService(options: RuntimeApiServiceOptions) {

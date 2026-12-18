@@ -23,13 +23,15 @@
     "@aws-sdk/client-s3": "^3.1188.0",
     "@fastify/static": "^11.0.0",
     "@fastify/swagger": "^9.9.6",
-    "@opengames-labs/protocol": "^0.0.5",
+    "@opengames-labs/protocol": "0.1.0-beta",
     "better-auth": "^1.7.30",
     "drizzle-orm": "^0.45.4",
     "fastify": "^5.12.8",
     "fastify-type-provider-zod": "^7.0.0",
+    "ipaddr.js": "^2.5.0",
     "pg": "^8.23.1",
     "pino": "^10.4.0",
+    "undici": "^8.14.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {

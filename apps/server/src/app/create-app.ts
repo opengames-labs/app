@@ -9,7 +9,9 @@ import {
   createAuth,
   createAuthGuards,
 } from "../features/auth/index.ts";
+import { catalogsFeature } from "../features/catalogs/index.ts";
 import { frontendFeature } from "../features/frontend/index.ts";
+import { gamesFeature } from "../features/games/index.ts";
 import { healthFeature } from "../features/health/index.ts";
 import { runtimeApiFeature } from "../features/runtime-api/index.ts";
 import { createDatabase } from "../shared/db/client.ts";
@@ -60,7 +62,7 @@ export async function createApp(options: CreateAppOptions = {}): Promise<Fastify
             secret: config.betterAuthSecret,
           })
         : undefined;
-    const authGuards = createAuthGuards(auth);
+    const authGuards = createAuthGuards(auth, config.appOrigin);
 
     const app = Fastify({
       loggerInstance: logger,
@@ -111,6 +113,19 @@ export async function createApp(options: CreateAppOptions = {}): Promise<Fastify
     await app.register(authFeature, {
       auth,
       appOrigin: config.appOrigin,
+    });
+
+    await app.register(catalogsFeature, {
+      db: database?.db,
+      fetchTimeoutMs: config.catalogFetchTimeoutMs,
+      maxBytes: config.catalogMaxBytes,
+      maxRedirects: config.catalogMaxRedirects,
+      allowedHosts: config.catalogAllowedHosts,
+    });
+
+    await app.register(gamesFeature, {
+      db: database?.db,
+      gamesOrigin: config.gamesOrigin,
     });
 
     await app.register(runtimeApiFeature, {

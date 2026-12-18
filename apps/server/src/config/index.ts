@@ -1,6 +1,7 @@
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
+import { parseAllowedHost } from "../shared/http/safe-https-fetch.ts";
 
 const originSchema = z
   .url()
@@ -26,6 +27,29 @@ const httpUrlSchema = z.url().refine((value) => {
 const envBooleanSchema = z
   .enum(["true", "false", "1", "0"])
   .transform((value) => value === "true" || value === "1");
+
+const allowedHostsSchema = z.string().transform((value, ctx) => {
+  const hosts: string[] = [];
+  for (const entry of value.split(",")) {
+    if (!entry.trim()) {
+      continue;
+    }
+    const parsed = parseAllowedHost(entry);
+    if (parsed === null) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Must be a comma-separated list of hostnames without schemes, ports, or paths",
+      });
+      return z.NEVER;
+    }
+    hosts.push(parsed);
+  }
+  if (hosts.length === 0) {
+    ctx.addIssue({ code: "custom", message: "Must contain at least one hostname" });
+    return z.NEVER;
+  }
+  return hosts;
+});
 
 const secretSchema = z.string().min(32, "Must be at least 32 characters");
 
@@ -57,6 +81,10 @@ const envSchema = z
     RUNTIME_API_TOKEN_NEXT: secretSchema.optional(),
     SNAPSHOT_RETENTION_COUNT: z.coerce.number().int().min(1).max(1000).default(10),
     SNAPSHOT_MAX_BYTES: z.coerce.number().int().min(1024).max(16_777_216).default(1_048_576),
+    CATALOG_FETCH_TIMEOUT_MS: z.coerce.number().int().min(1000).max(120_000).default(15_000),
+    CATALOG_MAX_BYTES: z.coerce.number().int().min(1024).max(16_777_216).default(2_097_152),
+    CATALOG_MAX_REDIRECTS: z.coerce.number().int().min(0).max(10).default(3),
+    CATALOG_ALLOWED_HOSTS: allowedHostsSchema.optional(),
     S3_ENDPOINT: httpUrlSchema.optional(),
     S3_REGION: z.string().min(1).default("us-east-1"),
     S3_BUCKET: z.string().min(1).optional(),
@@ -147,6 +175,10 @@ export interface AppConfig {
   runtimeApiTokenNext?: string | undefined;
   snapshotRetentionCount: number;
   snapshotMaxBytes: number;
+  catalogFetchTimeoutMs: number;
+  catalogMaxBytes: number;
+  catalogMaxRedirects: number;
+  catalogAllowedHosts?: readonly string[] | undefined;
   s3?: S3Config | undefined;
 }
 
@@ -201,6 +233,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     runtimeApiTokenNext: parsed.RUNTIME_API_TOKEN_NEXT,
     snapshotRetentionCount: parsed.SNAPSHOT_RETENTION_COUNT,
     snapshotMaxBytes: parsed.SNAPSHOT_MAX_BYTES,
+    catalogFetchTimeoutMs: parsed.CATALOG_FETCH_TIMEOUT_MS,
+    catalogMaxBytes: parsed.CATALOG_MAX_BYTES,
+    catalogMaxRedirects: parsed.CATALOG_MAX_REDIRECTS,
+    catalogAllowedHosts: parsed.CATALOG_ALLOWED_HOSTS,
     s3,
   };
 }
