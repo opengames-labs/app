@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { describe, expect, it, vi } from "vitest";
-import { listQuerySchema, pageArray, pageQuery, searchColumns } from "./list.ts";
+import { listQuerySchema, pageArray, pageQuery, searchColumns } from "./query.ts";
 
 const pgDialect = new PgDialect();
 

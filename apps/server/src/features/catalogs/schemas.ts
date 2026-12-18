@@ -1,6 +1,6 @@
 import { catalogGameSchema, httpsUrlSchema } from "@opengames-labs/protocol";
 import { z } from "zod";
-import { paginationSchema } from "../../shared/list.ts";
+import { paginationSchema } from "../../shared/api/query.ts";
 
 export const catalogParamsSchema = z.object({
   catalogId: z.uuid(),

@@ -1,8 +1,8 @@
 import { gameManifestSchema, OpenGamesError } from "@opengames-labs/protocol";
 import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { pageQuery, searchColumns } from "../../shared/api/query.ts";
 import type { Database } from "../../shared/db/client.ts";
 import { gameVersions } from "../../shared/db/schema/index.ts";
-import { pageQuery, searchColumns } from "../../shared/list.ts";
 import type {
   InstalledGame,
   InstalledGameDetailResponse,

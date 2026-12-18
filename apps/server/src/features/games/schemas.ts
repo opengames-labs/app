@@ -9,7 +9,7 @@ import {
   sha256Schema,
 } from "@opengames-labs/protocol";
 import { z } from "zod";
-import { listQuerySchema, paginationSchema } from "../../shared/list.ts";
+import { listQuerySchema, paginationSchema } from "../../shared/api/query.ts";
 
 export const gameDetailParamsSchema = z.object({
   sourceId: z.uuid(),

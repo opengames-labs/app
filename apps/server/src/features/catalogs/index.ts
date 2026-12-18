@@ -2,8 +2,8 @@ import { OpenGamesError } from "@opengames-labs/protocol";
 import type { FastifyPluginAsync } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
+import { listQuerySchema } from "../../shared/api/query.ts";
 import type { Database } from "../../shared/db/client.ts";
-import { listQuerySchema } from "../../shared/list.ts";
 import {
   catalogParamsSchema,
   createCatalogRequestSchema,

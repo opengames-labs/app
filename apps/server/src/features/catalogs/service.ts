@@ -1,5 +1,6 @@
 import { type Catalog, catalogSchema, OpenGamesError } from "@opengames-labs/protocol";
 import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
+import { type ListQuery, pageArray, pageQuery, searchColumns } from "../../shared/api/query.ts";
 import { type Database, isUniqueViolation } from "../../shared/db/client.ts";
 import { catalogs } from "../../shared/db/schema/index.ts";
 import {
@@ -9,7 +10,6 @@ import {
   resolveAndVerifyHost,
   safeHttpsGet,
 } from "../../shared/http/safe-https-fetch.ts";
-import { type ListQuery, pageArray, pageQuery, searchColumns } from "../../shared/list.ts";
 import type {
   CatalogSourceSummary,
   CreateCatalogRequest,
