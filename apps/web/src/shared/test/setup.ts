@@ -5,6 +5,5 @@ import { afterEach } from "vitest";
 // Vitest runs without globals enabled, so register Testing Library DOM cleanup explicitly.
 afterEach(() => {
   cleanup();
-  // Sessions, accounts and installed games live in localStorage while they are mocked.
   window.localStorage.clear();
 });

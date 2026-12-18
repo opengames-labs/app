@@ -4,8 +4,6 @@
     "tagline": "Selbst-hostbare Open-Source-Plattform für Browsergames"
   },
   "home": {
-    "pluginsInstalled_one": "{{count}} Plugin installiert",
-    "pluginsInstalled_other": "{{count}} Plugins installiert",
     "openDebugGame": "Debug-Spiel öffnen"
   },
   "theme": {

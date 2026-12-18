@@ -5,7 +5,6 @@ allowBuilds:
   esbuild: true
 
 # Optional: uncomment to develop against the sibling `sdk` repo before publishing a new release.
-# TODO: Enabled for the catalog schema, which isn't in a published protocol release yet.
 # Re-comment this and bump @opengames-labs/protocol once the sdk ships it.
 overrides:
   # link: uses the sdk's dist in place, so rebuilding the protocol is enough (no reinstall).
