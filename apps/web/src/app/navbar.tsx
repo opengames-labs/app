@@ -13,7 +13,14 @@ export function Navbar() {
           to="/"
           className="flex items-center gap-2 rounded-md text-sm font-semibold tracking-tight outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
-          <img src="/logo.png" alt="" width={24} height={24} className="size-6" />
+          <img src="/logo.png" alt="" width={24} height={24} className="size-6 dark:hidden" />
+          <img
+            src="/logo-dark.png"
+            alt=""
+            width={24}
+            height={24}
+            className="hidden size-6 dark:block"
+          />
           {t("app.name")}
         </Link>
         <div className="flex items-center gap-1">
