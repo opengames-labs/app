@@ -3,6 +3,15 @@
     "name": "OpenGames",
     "tagline": "Selbst-hostbare Open-Source-Plattform für Browsergames"
   },
+  "health": {
+    "title": "Plattform-Shell bereit",
+    "description": "Der OpenGames-Workspace ist eingerichtet und mit dem Fastify-Backend verbunden.",
+    "statusLabel": "Backend-Status (/healthz)",
+    "statusChecking": "Wird geprüft...",
+    "statusHealthy": "Erreichbar (ok)",
+    "statusUnavailable": "Nicht erreichbar",
+    "refresh": "Status erneut prüfen"
+  },
   "home": {
     "openDebugGame": "Debug-Spiel öffnen"
   },

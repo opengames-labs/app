@@ -28,6 +28,7 @@ app/
         routes/             # Thin file-based TanStack Router routes delegating to src/features/*
         shared/             # shadcn/ui primitives (ui/), API client, i18n, test setup
         features/           # One vertical slice per UI domain (co-located *.test.tsx)
+          health/           # Health status page (/health, live /healthz check)
           home/             # Landing page
           play/             # Game player (debug screen, host bridge)
 ```
