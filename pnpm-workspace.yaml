@@ -5,8 +5,11 @@ allowBuilds:
   esbuild: true
 
 # Optional: uncomment to develop against the sibling `sdk` repo before publishing a new release.
-# overrides:
-#   "@opengames-labs/protocol": "file:../sdk/packages/protocol"
+# Re-comment this and bump @opengames-labs/protocol once the sdk ships it.
+overrides:
+  # link: uses the sdk's dist in place, so rebuilding the protocol is enough (no reinstall).
+  "@opengames-labs/protocol": "link:../sdk/packages/protocol"
+  "@opengames-labs/client-sdk": "file:../sdk/packages/client-sdk"
 
 # Allow installing freshly published first-party `@opengames-labs/*` packages immediately.
 minimumReleaseAgeExclude:

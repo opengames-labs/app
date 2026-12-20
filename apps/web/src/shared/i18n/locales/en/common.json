@@ -12,6 +12,9 @@
     "statusUnavailable": "Unavailable",
     "refresh": "Re-check health"
   },
+  "home": {
+    "openDebugGame": "Open debug game"
+  },
   "theme": {
     "toggle": "Toggle theme",
     "light": "Light",
@@ -22,5 +25,25 @@
     "toggle": "Change language",
     "en": "English",
     "de": "Deutsch"
+  },
+  "playDebug": {
+    "stagePlaceholder": "The game will appear here",
+    "volume": "Volume",
+    "mute": "Mute",
+    "unmute": "Unmute",
+    "enterFullscreen": "Fullscreen",
+    "exitFullscreen": "Exit fullscreen",
+    "console": {
+      "open": "Open console",
+      "title": "Console",
+      "description": "Log output from the game client.",
+      "clear": "Clear",
+      "empty": "No log output yet."
+    }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "There's nothing at this address. The link may be outdated, or the page has moved.",
+    "home": "Back to start"
   }
 }
