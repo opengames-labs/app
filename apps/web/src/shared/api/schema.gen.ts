@@ -100,6 +100,417 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/catalogs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List registered catalog sources */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Page number, starting at 1. */
+                    page?: number;
+                    /** @description Items per page, 1 to 100. Defaults to 25. */
+                    pageSize?: number;
+                    /** @description Case-insensitive literal substring. */
+                    search?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            pagination: {
+                                page: number;
+                                pageSize: number;
+                                total: number;
+                            };
+                            catalogs: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                url: string;
+                                isOfficial: boolean;
+                                lastSyncedAt: string | null;
+                                lastSyncedEtag: string | null;
+                                gameCount: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Register an HTTPS catalog source */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name: string;
+                        /** Format: uri */
+                        url: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            catalog: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                url: string;
+                                isOfficial: boolean;
+                                lastSyncedAt: string | null;
+                                lastSyncedEtag: string | null;
+                                gameCount: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/catalogs/{catalogId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a non-official catalog source */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    catalogId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Catalog source removed */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/catalogs/{catalogId}/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sync a catalog source from its HTTPS URL */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    catalogId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            catalog: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                url: string;
+                                isOfficial: boolean;
+                                lastSyncedAt: string | null;
+                                lastSyncedEtag: string | null;
+                                gameCount: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                            };
+                            notModified: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/catalogs/{catalogId}/games": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List synced games and releases for a catalog source */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Page number, starting at 1. */
+                    page?: number;
+                    /** @description Items per page, 1 to 100. Defaults to 25. */
+                    pageSize?: number;
+                    /** @description Case-insensitive literal substring. */
+                    search?: string;
+                };
+                header?: never;
+                path: {
+                    catalogId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            pagination: {
+                                page: number;
+                                pageSize: number;
+                                total: number;
+                            };
+                            /** Format: uuid */
+                            catalogId: string;
+                            catalogName: string;
+                            lastSyncedAt: string | null;
+                            games: {
+                                id: string;
+                                name: string;
+                                description?: string;
+                                /** Format: uri */
+                                sourceRepository?: string;
+                                /** Format: uri */
+                                coverImage?: string;
+                                releases: {
+                                    version: string;
+                                    package: {
+                                        /** Format: uri */
+                                        url: string;
+                                        sha256: string;
+                                        sizeBytes: number;
+                                    };
+                                }[];
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/games": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List active installed games */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Page number, starting at 1. */
+                    page?: number;
+                    /** @description Items per page, 1 to 100. Defaults to 25. */
+                    pageSize?: number;
+                    /** @description Case-insensitive literal substring. */
+                    search?: string;
+                    mode?: "singleplayer" | "multiplayer";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            pagination: {
+                                page: number;
+                                pageSize: number;
+                                total: number;
+                            };
+                            games: {
+                                /** Format: uuid */
+                                sourceId: string;
+                                gameId: string;
+                                name: string;
+                                description: string | null;
+                                version: string;
+                                sha256: string;
+                                sdkApiMajor: number;
+                                /** @enum {string} */
+                                mode: "singleplayer" | "multiplayer";
+                                players: {
+                                    min: number;
+                                    max: number;
+                                };
+                                /** @enum {string} */
+                                renderer: "javascript" | "unity-web" | "godot-web";
+                                /** @enum {string} */
+                                hosting: "web-basic";
+                                capabilities: ("context" | "multiplayer" | "savegame" | "fullscreen" | "pointer-lock")[];
+                                settingsSchema: {
+                                    [key: string]: unknown;
+                                };
+                                license: string;
+                                launchUrl: string;
+                                coverUrl: string | null;
+                                /** Format: date-time */
+                                installedAt: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/games/{sourceId}/{gameId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get details for an active installed game */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    sourceId: string;
+                    gameId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            game: {
+                                /** Format: uuid */
+                                sourceId: string;
+                                gameId: string;
+                                name: string;
+                                description: string | null;
+                                version: string;
+                                sha256: string;
+                                sdkApiMajor: number;
+                                /** @enum {string} */
+                                mode: "singleplayer" | "multiplayer";
+                                players: {
+                                    min: number;
+                                    max: number;
+                                };
+                                /** @enum {string} */
+                                renderer: "javascript" | "unity-web" | "godot-web";
+                                /** @enum {string} */
+                                hosting: "web-basic";
+                                capabilities: ("context" | "multiplayer" | "savegame" | "fullscreen" | "pointer-lock")[];
+                                settingsSchema: {
+                                    [key: string]: unknown;
+                                };
+                                license: string;
+                                launchUrl: string;
+                                coverUrl: string | null;
+                                /** Format: date-time */
+                                installedAt: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {

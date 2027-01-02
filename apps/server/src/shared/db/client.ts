@@ -7,6 +7,18 @@ const HEALTH_CHECK_TIMEOUT_MS = 3_000;
 
 export type Database = NodePgDatabase<typeof schema>;
 
+export function isUniqueViolation(error: unknown): boolean {
+  if (!error || typeof error !== "object") {
+    return false;
+  }
+  const pgCode = "code" in error ? error.code : undefined;
+  if (pgCode === "23505") {
+    return true;
+  }
+  const cause = "cause" in error ? error.cause : undefined;
+  return Boolean(cause && typeof cause === "object" && "code" in cause && cause.code === "23505");
+}
+
 export function createDatabase(connectionString: string, onPoolError?: (error: Error) => void) {
   const pool = new Pool({
     connectionString,

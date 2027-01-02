@@ -35,32 +35,57 @@ export function toWebHeaders(rawHeaders: FastifyRequest["headers"]): Headers {
 }
 
 function normalizeUserRole(rawRole: string | null | undefined): UserRole {
-  if (!rawRole) {
-    return "player";
-  }
-  const roles = rawRole
-    .split(",")
-    .map((entry) => entry.trim().toLowerCase())
-    .filter(Boolean);
-  return roles.includes("admin") ? "admin" : "player";
+  return rawRole?.split(",").some((r) => r.trim().toLowerCase() === "admin") ? "admin" : "player";
 }
 
 function isUserBanned(user: {
   banned?: boolean | null | undefined;
   banExpires?: Date | string | null | undefined;
 }): boolean {
-  if (!user.banned) {
-    return false;
-  }
-  if (!user.banExpires) {
-    return true;
-  }
-  const expiresAt = user.banExpires instanceof Date ? user.banExpires : new Date(user.banExpires);
-  return Number.isNaN(expiresAt.getTime()) || expiresAt.getTime() > Date.now();
+  if (!user.banned) return false;
+  if (!user.banExpires) return true;
+  const ts = new Date(user.banExpires).getTime();
+  return Number.isNaN(ts) || ts > Date.now();
 }
 
-export function createAuthGuards(auth?: AuthInstance) {
+const SAFE_HTTP_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
+
+function singleHeaderValue(value: string | string[] | undefined): string | null | undefined {
+  return Array.isArray(value) ? (value.length === 1 ? value[0] : null) : value;
+}
+
+function assertSameOriginMutation(request: FastifyRequest, appOrigin: string): void {
+  if (SAFE_HTTP_METHODS.has(request.method)) {
+    return;
+  }
+
+  const origin = singleHeaderValue(request.headers.origin);
+  const fetchSite = singleHeaderValue(request.headers["sec-fetch-site"]);
+
+  if (
+    (fetchSite !== undefined && fetchSite !== "same-origin") ||
+    (origin !== undefined && origin !== appOrigin)
+  ) {
+    throw new OpenGamesError("FORBIDDEN", "Cross-origin state-changing requests are not allowed.");
+  }
+  if (request.headers.cookie && origin === undefined && !fetchSite) {
+    const referer = singleHeaderValue(request.headers.referer);
+    if (referer) {
+      try {
+        if (new URL(referer).origin === appOrigin) return;
+      } catch {
+        // Malformed Referer fails the origin check below.
+      }
+    }
+    throw new OpenGamesError("FORBIDDEN", "Origin header is required for state-changing requests.");
+  }
+}
+
+export function createAuthGuards(auth?: AuthInstance, appOrigin?: string) {
   const resolveAuthUser = async (request: FastifyRequest): Promise<AuthUser> => {
+    if (appOrigin) {
+      assertSameOriginMutation(request, appOrigin);
+    }
     if (request.authUser) {
       return request.authUser;
     }

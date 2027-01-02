@@ -1,3 +1,4 @@
+import type { Catalog } from "@opengames-labs/protocol";
 import { sql } from "drizzle-orm";
 import {
   bigint,
@@ -25,15 +26,23 @@ export const installJobStatusEnum = pgEnum("install_job_status", [
   "failed",
 ]);
 
-export const catalogs = pgTable("catalogs", {
-  id: uuid("id").default(sql`uuidv7()`).primaryKey(),
-  name: text("name").notNull(),
-  url: text("url").notNull().unique(),
-  isOfficial: boolean("is_official").notNull().default(false),
-  lastSyncedAt: timestamp("last_synced_at", { withTimezone: true }),
-  lastSyncedEtag: text("last_synced_etag"),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
+export const catalogs = pgTable(
+  "catalogs",
+  {
+    id: uuid("id").default(sql`uuidv7()`).primaryKey(),
+    name: text("name").notNull(),
+    url: text("url").notNull(),
+    isOfficial: boolean("is_official").notNull().default(false),
+    lastSyncedAt: timestamp("last_synced_at", { withTimezone: true }),
+    lastSyncedEtag: text("last_synced_etag"),
+    syncedCatalogJson: jsonb("synced_catalog_json").$type<Catalog>(),
+    removedAt: timestamp("removed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("catalogs_active_url_uq").on(table.url).where(sql`${table.removedAt} IS NULL`),
+  ],
+);
 
 export const gameVersions = pgTable(
   "game_versions",
