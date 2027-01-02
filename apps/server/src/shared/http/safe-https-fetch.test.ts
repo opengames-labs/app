@@ -280,19 +280,21 @@ describe("resolveAndVerifyHost", () => {
   });
 
   it("handles empty results, DNS errors, and timeouts", async () => {
-    const failingDnsLookups: DnsLookupFn[] = [
-      async () => [],
-      async () => {
-        throw new Error("ENOTFOUND");
-      },
-    ];
+    await expect(resolveAndVerifyHost(new URL(CATALOG_URL), async () => [])).rejects.toMatchObject({
+      code: "SERVICE_UNAVAILABLE",
+      statusCode: 503,
+    });
 
-    for (const dnsLookup of failingDnsLookups) {
-      await expect(resolveAndVerifyHost(new URL(CATALOG_URL), dnsLookup)).rejects.toMatchObject({
-        code: "SERVICE_UNAVAILABLE",
-        statusCode: 503,
-      });
-    }
+    const dnsCause = new Error("ENOTFOUND");
+    await expect(
+      resolveAndVerifyHost(new URL(CATALOG_URL), async () => {
+        throw dnsCause;
+      }),
+    ).rejects.toMatchObject({
+      code: "SERVICE_UNAVAILABLE",
+      statusCode: 503,
+      cause: dnsCause,
+    });
 
     for (const timeout of [20, 0, Number.NaN]) {
       await expect(

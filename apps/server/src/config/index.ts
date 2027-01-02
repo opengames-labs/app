@@ -28,7 +28,13 @@ const envBooleanSchema = z
   .enum(["true", "false", "1", "0"])
   .transform((value) => value === "true" || value === "1");
 
-const allowedHostsSchema = z.string().transform((value, ctx) => {
+const DEFAULT_CATALOG_ALLOWED_HOSTS = ["raw.githubusercontent.com"] as const;
+
+const allowedHostsSchema = z.string().transform((value, ctx): readonly string[] | null => {
+  if (value === "*") {
+    return null;
+  }
+
   const hosts: string[] = [];
   for (const entry of value.split(",")) {
     if (!entry.trim()) {
@@ -38,7 +44,8 @@ const allowedHostsSchema = z.string().transform((value, ctx) => {
     if (parsed === null) {
       ctx.addIssue({
         code: "custom",
-        message: "Must be a comma-separated list of hostnames without schemes, ports, or paths",
+        message:
+          'Must be "*" or a comma-separated list of hostnames without schemes, ports, or paths',
       });
       return z.NEVER;
     }
@@ -236,7 +243,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     catalogFetchTimeoutMs: parsed.CATALOG_FETCH_TIMEOUT_MS,
     catalogMaxBytes: parsed.CATALOG_MAX_BYTES,
     catalogMaxRedirects: parsed.CATALOG_MAX_REDIRECTS,
-    catalogAllowedHosts: parsed.CATALOG_ALLOWED_HOSTS,
+    catalogAllowedHosts:
+      parsed.CATALOG_ALLOWED_HOSTS === undefined
+        ? [...DEFAULT_CATALOG_ALLOWED_HOSTS]
+        : (parsed.CATALOG_ALLOWED_HOSTS ?? undefined),
     s3,
   };
 }

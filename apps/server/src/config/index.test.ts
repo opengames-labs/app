@@ -27,7 +27,7 @@ describe("loadConfig", () => {
     expect(config.catalogFetchTimeoutMs).toBe(15_000);
     expect(config.catalogMaxBytes).toBe(2_097_152);
     expect(config.catalogMaxRedirects).toBe(3);
-    expect(config.catalogAllowedHosts).toBeUndefined();
+    expect(config.catalogAllowedHosts).toEqual(["raw.githubusercontent.com"]);
     expect(config.s3).toEqual({
       endpoint: undefined,
       region: "us-east-1",
@@ -214,6 +214,7 @@ describe("loadConfig", () => {
       "catalog.example.com]",
       "[catalog.example.com]",
       "*.example.com",
+      "*,catalog.example.com",
     ]) {
       let caught: unknown;
       try {
@@ -225,6 +226,9 @@ describe("loadConfig", () => {
       expect(caught).toBeInstanceOf(ConfigError);
       expect((caught as ConfigError).issues[0]?.envVar).toBe("CATALOG_ALLOWED_HOSTS");
     }
+
+    const optOutConfig = loadConfig({ ...REQUIRED_DEV_ENV, CATALOG_ALLOWED_HOSTS: " * " });
+    expect(optOutConfig.catalogAllowedHosts).toBeUndefined();
 
     const normalizedConfig = loadConfig({
       ...REQUIRED_DEV_ENV,

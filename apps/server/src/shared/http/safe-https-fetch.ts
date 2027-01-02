@@ -167,6 +167,7 @@ export async function resolveAndVerifyHost(
   }
 
   let records: LookupAddress[] = [];
+  let dnsError: unknown;
   let onAbort: (() => void) | undefined;
 
   try {
@@ -189,6 +190,7 @@ export async function resolveAndVerifyHost(
     if (error instanceof OpenGamesError) {
       throw error;
     }
+    dnsError = error;
   } finally {
     if (signal && onAbort) {
       signal.removeEventListener("abort", onAbort);
@@ -196,7 +198,11 @@ export async function resolveAndVerifyHost(
   }
 
   if (records.length === 0) {
-    throw new OpenGamesError("SERVICE_UNAVAILABLE", "Unable to resolve catalog host.");
+    throw new OpenGamesError(
+      "SERVICE_UNAVAILABLE",
+      "Unable to resolve catalog host.",
+      dnsError !== undefined ? { cause: dnsError } : undefined,
+    );
   }
 
   return records.map(({ address }) => {
@@ -283,7 +289,9 @@ async function readBodyWithinLimit(
     if (signal.aborted) {
       throw new OpenGamesError("REQUEST_TIMEOUT", "Catalog fetch timed out.");
     }
-    throw new OpenGamesError("SERVICE_UNAVAILABLE", "Failed while reading catalog response.");
+    throw new OpenGamesError("SERVICE_UNAVAILABLE", "Failed while reading catalog response.", {
+      cause: error,
+    });
   }
 }
 
@@ -352,6 +360,7 @@ export async function safeHttpsGet(
         throw new OpenGamesError(
           "SERVICE_UNAVAILABLE",
           "Failed to fetch catalog from remote host.",
+          { cause: error },
         );
       });
 
