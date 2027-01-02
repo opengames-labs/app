@@ -12,6 +12,9 @@
     "statusUnavailable": "Nicht erreichbar",
     "refresh": "Status erneut prüfen"
   },
+  "home": {
+    "openDebugGame": "Debug-Spiel öffnen"
+  },
   "theme": {
     "toggle": "Design wechseln",
     "light": "Hell",
@@ -22,5 +25,25 @@
     "toggle": "Sprache ändern",
     "en": "English",
     "de": "Deutsch"
+  },
+  "playDebug": {
+    "stagePlaceholder": "Hier erscheint das Spiel",
+    "volume": "Lautstärke",
+    "mute": "Stummschalten",
+    "unmute": "Ton an",
+    "enterFullscreen": "Vollbild",
+    "exitFullscreen": "Vollbild beenden",
+    "console": {
+      "open": "Konsole öffnen",
+      "title": "Konsole",
+      "description": "Log-Ausgabe des Spiel-Clients.",
+      "clear": "Leeren",
+      "empty": "Noch keine Log-Ausgabe."
+    }
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "description": "Unter dieser Adresse gibt es nichts. Der Link ist vielleicht veraltet oder die Seite wurde verschoben.",
+    "home": "Zur Startseite"
   }
 }

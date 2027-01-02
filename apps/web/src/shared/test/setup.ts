@@ -5,4 +5,5 @@ import { afterEach } from "vitest";
 // Vitest runs without globals enabled, so register Testing Library DOM cleanup explicitly.
 afterEach(() => {
   cleanup();
+  window.localStorage.clear();
 });

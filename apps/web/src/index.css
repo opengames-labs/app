@@ -48,6 +48,35 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+@theme {
+  --animate-pixel-on: pixel-on 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-scan: scan 3.6s linear infinite;
+
+  @keyframes pixel-on {
+    0% {
+      opacity: 0;
+      transform: scale(0.3);
+    }
+    60% {
+      opacity: 1;
+      transform: scale(1.12);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes scan {
+    from {
+      transform: translateY(-100%);
+    }
+    to {
+      transform: translateY(300%);
+    }
+  }
+}
+
 :root {
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
@@ -126,5 +155,14 @@
   }
   html {
     @apply font-sans;
+  }
+  /* Same text-selection highlight as the documentation site. */
+  ::selection {
+    background-color: #000;
+    color: #fff;
+  }
+  .dark ::selection {
+    background-color: #fff;
+    color: #000;
   }
 }

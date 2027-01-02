@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ThemeProvider, useTheme } from "./theme-provider";
+import { getAppliedTheme, ThemeProvider, useTheme } from "./theme-provider";
 
 function ThemeProbe() {
   const { theme, setTheme } = useTheme();
@@ -18,6 +18,7 @@ function ThemeProbe() {
 describe("ThemeProvider", () => {
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
     window.localStorage.clear();
     document.documentElement.classList.remove("light", "dark");
     document.documentElement.style.colorScheme = "";
@@ -48,6 +49,22 @@ describe("ThemeProvider", () => {
 
     expect(screen.getByTestId("current-theme")).toHaveTextContent("light");
     expect(document.documentElement).toHaveClass("light");
+  });
+
+  it.each([
+    [true, "dark"],
+    [false, "light"],
+  ])("resolves the system theme when the OS prefers dark: %s", (matches, expected) => {
+    vi.stubGlobal("matchMedia", () => ({ matches }));
+
+    render(
+      <ThemeProvider defaultTheme="system">
+        <ThemeProbe />
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByTestId("current-theme")).toHaveTextContent("system");
+    expect(getAppliedTheme()).toBe(expected);
   });
 
   it("handles throwing localStorage on read and write without crashing", async () => {
