@@ -13,7 +13,13 @@ export function Navbar() {
           to="/"
           className="flex items-center gap-2 rounded-md text-sm font-semibold tracking-tight outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
-          <img src="/favicon.svg" alt="" width={24} height={24} className="size-6 dark:hidden" />
+          <img
+            src="/favicon-light.svg"
+            alt=""
+            width={24}
+            height={24}
+            className="size-6 dark:hidden"
+          />
           <img
             src="/favicon-dark.svg"
             alt=""

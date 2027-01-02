@@ -32,6 +32,12 @@
       "empty": "Noch keine Log-Ausgabe."
     }
   },
+  "error": {
+    "title": "Etwas ist schiefgelaufen",
+    "description": "Ein unerwarteter Fehler ist aufgetreten. Versuch es erneut oder geh zurück zur Startseite.",
+    "retry": "Erneut versuchen",
+    "home": "Zur Startseite"
+  },
   "notFound": {
     "title": "Seite nicht gefunden",
     "description": "Unter dieser Adresse gibt es nichts. Der Link ist vielleicht veraltet oder die Seite wurde verschoben.",
